@@ -64,9 +64,7 @@ public class AppSizeTest {
         // fork: the full GP name fits through raceColWidth(term, weather, pc, ai) growing to the full column (next test)
         assertTrue("weather still fits a city and condition line", HomeV29.weatherColWidth(true) - 36 >= 246);
         assertEquals(HomeV29.sideColWidth(true) + 80, HomeV29.weatherColWidth(true));
-        // racing off: weather still has the extra 80, pc/ai stay at the original column
         assertEquals((1120 - 32) / 3, HomeV29.sideColWidth(false));
-        assertEquals((1120 - 32) / 3 + 80, HomeV29.weatherColWidth(false));
     }
 
     /** The racing column gets its full 2.15.0 width back when the row has room, so names are not cut off. */

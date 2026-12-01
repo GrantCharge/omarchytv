@@ -1050,10 +1050,18 @@ final class HomeV29 extends FrameLayout {
             String label = entry.optString("label"), value = entry.optString("value");
             if (mac && ("cpu".equals(label) || "ram".equals(label))) {
                 double percent = nativePercent(value);
-                if (percent >= 0) body.addView(barRow(label, 4, percent / 100,
-                        "cpu".equals(label) ? t.green : t.yellow, 12, Math.round(percent) + "%"));
-                else body.addView(line(label + "  " + value));
-            } else body.addView(line(label + "  " + value));
+                if (percent >= 0) {
+                    body.addView(barRow(label, 4, percent / 100, "cpu".equals(label) ? t.green : t.yellow,
+                            12, Math.round(percent) + "%"));
+                    continue;
+                }
+            }
+            SpannableStringBuilder detail = new SpannableStringBuilder();
+            span(detail, String.format(Locale.ROOT, "%-8s  ", label), t.accent);
+            span(detail, value, t.fg);
+            TextView detailRow = line("");
+            detailRow.setText(detail);
+            body.addView(detailRow);
         }
         float alpha = nativeAlpha(pane);
         for (int i = first; i < body.getChildCount(); i++) body.getChildAt(i).setAlpha(alpha);
@@ -2694,9 +2702,7 @@ final class HomeV29 extends FrameLayout {
 
     /**
      * Right-aligned widgets row width in design px: the space from the term box gutter to the right margin (1200),
-     * never the term box. Since #126 Weather is 80 px wider than a column in both layouts, so the row is 1200 with
-     * racing off too; at WIDGETS_W the three columns (442 + 362 + 362 + two gaps = 1198) overflowed the right edge of
-     * the screen and the AI panel lost its numbers.
+     * never the term box. Weather and the paired devices share this space.
      */
     static int widgetsWidth(boolean racing) {
         return HOME_W - HOME_MARGIN - (HOME_MARGIN + TERM_W + WIDGET_GAP);
@@ -2728,6 +2734,8 @@ final class HomeV29 extends FrameLayout {
     }
 
     static int weatherColWidth(boolean racing) {
+        // Fork: AI credits stays in this row, so Weather stays one column + 80 px (upstream 2.23 centers a wider
+        // Weather because it moved AI elsewhere; with AI in the row, three of those columns overflow the screen).
         return sideColWidth(racing) + 80;
     }
 
@@ -2747,6 +2755,7 @@ final class HomeV29 extends FrameLayout {
         wxl.width = px(weather);
         wxl.weight = 0f;
         wxBox.setLayoutParams(wxl);
+        wxTemp.setTextSize(TypedValue.COMPLEX_UNIT_PX, px(racing ? 50 : 60));
         LinearLayout.LayoutParams statsLp = (LinearLayout.LayoutParams) statsColumn.getLayoutParams();
         statsLp.width = px(side);
         statsColumn.setLayoutParams(statsLp);
