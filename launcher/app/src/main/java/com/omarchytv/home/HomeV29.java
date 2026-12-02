@@ -145,6 +145,7 @@ final class HomeV29 extends FrameLayout {
     private final TextView barWxTemp;
     private final TextView wxTemp, wxLine1, wxLine2;
     private final LinearLayout wxForecastRow;
+    private final SunArcView wxSun;
     private final LinearLayout[] wxForecastCells = new LinearLayout[5];
     private final TextView[] wxForecastDays = new TextView[5];
     private final ImageView[] wxForecastIcons = new ImageView[5];
@@ -466,7 +467,18 @@ final class HomeV29 extends FrameLayout {
             wxForecastTemps[i] = temps;
         }
         wxForecastRow.setVisibility(GONE);
+        wxSun = new SunArcView(act);
+        wxSun.setVisibility(GONE);
         wxBox.addView(wxForecastRow, forecastRowLp);
+        // Sun graphic sits in the empty top-right of the weather box, on the same row as the big temperature.
+        wxBox.removeView(wxTemp);
+        LinearLayout topRow = hbox();
+        topRow.setGravity(Gravity.CENTER_VERTICAL);
+        topRow.addView(wxTemp, new LinearLayout.LayoutParams(-2, -2));
+        LinearLayout.LayoutParams sunLp = new LinearLayout.LayoutParams(0, px(66), 1f);
+        sunLp.leftMargin = px(12);
+        topRow.addView(wxSun, sunLp);
+        wxBox.addView(topRow, 0);
         pcBody = vbox();
         pcBox.addView(pcBody, new LinearLayout.LayoutParams(-1, -2));
         macBody = vbox();
@@ -1453,6 +1465,7 @@ final class HomeV29 extends FrameLayout {
             wxLine1.setText(Weather.where(act, cfg) == null ? act.getString(R.string.v29_wx_locating) : act.getString(R.string.weather_loading));
             wxLine2.setText("");
             wxForecastRow.setVisibility(GONE);
+            wxSun.setVisibility(GONE);
             return;
         }
         wxTemp.setText(Weather.temp(cur.optDouble("temperature_2m"), cfg.tempF) + (cfg.tempF ? "°F" : "°"));
@@ -1463,6 +1476,41 @@ final class HomeV29 extends FrameLayout {
         JSONArray mn = daily != null ? daily.optJSONArray("temperature_2m_min") : null, mx = daily != null ? daily.optJSONArray("temperature_2m_max") : null;
         wxLine2.setText(mn != null && mx != null ? "min " + Weather.temp(mn.optDouble(0), cfg.tempF) + "° · max " + Weather.temp(mx.optDouble(0), cfg.tempF) + "°" : "");
         updateForecast(daily);
+        updateSun(w, daily);
+    }
+
+    /** Sunrise / sunset times for today (location time) and where the sun is now. Hidden if the cache lacks them. */
+    private void updateSun(JSONObject w, JSONObject daily) {
+        JSONArray rises = daily != null ? daily.optJSONArray("sunrise") : null;
+        JSONArray sets = daily != null ? daily.optJSONArray("sunset") : null;
+        String r = rises != null ? rises.optString(0, "") : "", s = sets != null ? sets.optString(0, "") : "";
+        // Open-Meteo local time: "2026-12-02T05:41"
+        if (r.length() < 16 || s.length() < 16) {
+            wxSun.setVisibility(GONE);
+            return;
+        }
+        try {
+            int rm = Integer.parseInt(r.substring(11, 13)) * 60 + Integer.parseInt(r.substring(14, 16));
+            int sm = Integer.parseInt(s.substring(11, 13)) * 60 + Integer.parseInt(s.substring(14, 16));
+            java.util.Calendar now = java.util.Calendar.getInstance(TimeZone.getTimeZone("UTC"));
+            now.setTimeInMillis(System.currentTimeMillis() + w.optLong("utc_offset_seconds", 0) * 1000L);
+            int nm = now.get(java.util.Calendar.HOUR_OF_DAY) * 60 + now.get(java.util.Calendar.MINUTE);
+            boolean night = nm < rm || nm > sm;
+            float prog = SunArcView.progressOf(nm, rm, sm);
+            if (night) {
+                // night arc: sunset to the next sunrise (tomorrow's time if the cache has it)
+                String r2 = rises.optString(1, r);
+                int rm2 = r2.length() >= 16 ? Integer.parseInt(r2.substring(11, 13)) * 60 + Integer.parseInt(r2.substring(14, 16)) : rm;
+                int start = sm, end = rm2 + 1440, at = nm < rm ? nm + 1440 : nm;
+                prog = (at - start) / (float) (end - start);
+            }
+            wxSun.set(r.substring(11, 16), s.substring(11, 16), prog, accent(), t.fg,
+                    night, SunArcView.moonPhase(System.currentTimeMillis()), w.optDouble("latitude", 1) < 0);
+            wxSun.setContentDescription("Sunrise " + r.substring(11, 16) + ", sunset " + s.substring(11, 16));
+            wxSun.setVisibility(VISIBLE);
+        } catch (NumberFormatException e) {
+            wxSun.setVisibility(GONE);
+        }
     }
 
     /** Show the five days after today beneath the current conditions and today's min/max. */
