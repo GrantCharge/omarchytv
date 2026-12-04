@@ -135,7 +135,7 @@ from the user's Omarchy install (not redistributed). If published, the plugin mu
 | Airports (`assets/radar/radar-airports.js`) | OurAirports contributors | https://ourairports.com/data/ | Public domain | Only airports with scheduled service and an IATA code; built by `tools/radar_data.py`. |
 | Land outlines (`assets/radar/radar-land.js`) | Natural Earth | https://www.naturalearthdata.com/ (1:50m land) | Public domain | Thinned to about 2 km and delta-encoded by `tools/radar_data.py`. |
 | Map pictures (read live, not shipped) | Esri and its data providers | `server.arcgisonline.com` public tile services | Esri terms of use; credit shown on the map | none. |
-| Plane data (read live, not shipped) | adsb.lol (ODbL), adsbdb, OpenSky Network (opt-in), aircraft photos by airport-data.com | https://adsb.lol, https://www.adsbdb.com, https://opensky-network.org, https://airport-data.com | each service's terms | none. |
+| Plane data (read live, not shipped) | adsb.lol (ODbL), adsbdb, OpenSky Network (opt-in), aircraft photos by Planespotters.net (photographer named) and airport-data.com | https://adsb.lol, https://www.adsbdb.com, https://opensky-network.org, https://www.planespotters.net, https://airport-data.com | each service's terms | none. |
 
 ## 8. Trademarks
 Netflix, YouTube, Google, Android, Android TV, Google TV, Chromecast, Sony, BRAVIA, X, Prime Video, Disney+, Spotify and

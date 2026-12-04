@@ -39,11 +39,15 @@ final class PulseSaver {
     private PulseSaver() {
     }
 
+    /** Planespotters.net's free photo API: its terms ask non-browser clients for a User-Agent with a contact URL. */
+    static final String PLANESPOTTERS = "api.planespotters.net";
+    static final String PLANESPOTTERS_UA = "OmarchyTV-Radar/1.0 (+https://github.com/piermark/omarchytv)";
     /** The only services the Pulse page may reach, through the launcher. */
     static final Set<String> HOSTS = new HashSet<>(Arrays.asList("api.open-meteo.com", "api.adsb.lol", "api.adsbdb.com",
             "api.wheretheiss.at", "services.swpc.noaa.gov", "ll.thespacedevs.com", "celestrak.org",
             "air-quality-api.open-meteo.com", "earthquake.usgs.gov", "api.github.com",
-            "opensky-network.org"));   // OpenSky: only read with screensaver.opensky on
+            "opensky-network.org",    // OpenSky: only read with screensaver.opensky on
+            PLANESPOTTERS));          // the radar card's aircraft photo (the JSON only; the image loads from its own host)
     private static final int MAX_BYTES = 8 << 20;   // CelesTrak's last-30-days list is a few MB
 
     static boolean proxied(Uri u) {
@@ -76,7 +80,7 @@ final class PulseSaver {
             c = (HttpURLConnection) new URL(url).openConnection();
             c.setConnectTimeout(15000);
             c.setReadTimeout(30000);
-            c.setRequestProperty("User-Agent", "OmarchyTV-Pulse");
+            c.setRequestProperty("User-Agent", PLANESPOTTERS.equals(c.getURL().getHost()) ? PLANESPOTTERS_UA : "OmarchyTV-Pulse");
             c.setRequestProperty("Accept", "application/json");
             if (bearer != null) c.setRequestProperty("Authorization", "Bearer " + bearer);
             int code = c.getResponseCode();

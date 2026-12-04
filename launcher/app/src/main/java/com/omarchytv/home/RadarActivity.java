@@ -38,6 +38,8 @@ public final class RadarActivity extends Activity {
     /** The map pictures and the aircraft photos: plain images the WebView reads itself. */
     private static final String TILES = "server.arcgisonline.com";
     private static final String PHOTOS = "airport-data.com";
+    /** Planespotters.net's photo host: its terms ask for the image as served, loaded from its own URL. */
+    private static final String SPOTTERS = "t.plnspttrs.net";
     private static final String URL = "https://" + HOST + "/assets/radar/index.html";
     private WebView web;
     private FrameLayout root;
@@ -56,7 +58,7 @@ public final class RadarActivity extends Activity {
     /** An image the WebView may fetch on its own: a map tile or an aircraft photo, https only. */
     static boolean picture(String scheme, String host) {
         return "https".equals(scheme) && host != null
-                && (host.equals(TILES) || host.equals(PHOTOS) || host.endsWith("." + PHOTOS));
+                && (host.equals(TILES) || host.equals(PHOTOS) || host.endsWith("." + PHOTOS) || host.equals(SPOTTERS));
     }
 
     /** {lat, lon, city, range, opensky, openskyAuth}: what radar.js reads at start. */

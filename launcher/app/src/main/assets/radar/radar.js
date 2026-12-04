@@ -398,9 +398,17 @@
       $("flown").textContent = "Flown " + C.thousands(pg.flown) + " nm";
       $("left").textContent = pg.eta != null && !p.ground ? "Arriving in " + C.hhmm(pg.eta) : C.thousands(pg.left) + " nm to go";
     }
-    var ph = $("photo"), by = $("photoBy");
-    if (inf.photo) { if (ph.getAttribute("src") !== inf.photo) ph.src = inf.photo; ph.hidden = false; by.hidden = false; by.textContent = "photo: airport-data.com"; }
-    else { ph.hidden = true; by.hidden = true; ph.removeAttribute("src"); }
+    spotLook(p.hex);   // asks only when there is no answer yet or it is older than 24 h
+    var ph = $("photo"), by = $("photoBy"), sp = spotFor(p.hex);
+    if (sp) {   // Planespotters: the image as served, the photographer's name beside it
+      if (ph.getAttribute("src") !== sp.src) ph.src = sp.src;
+      ph.className = "spot"; ph.hidden = false; by.hidden = false;
+      by.textContent = "Photo: " + sp.by + "\nPlanespotters.net";
+      spotted(true);
+    } else if (inf.photo) {
+      if (ph.getAttribute("src") !== inf.photo) ph.src = inf.photo;
+      ph.className = ""; ph.hidden = false; by.hidden = false; by.textContent = "photo: airport-data.com"; spotted(false);
+    } else { ph.hidden = true; by.hidden = true; ph.removeAttribute("src"); spotted(false); }
     var type = p.type || inf.type || "", nameT = type ? P.typeName(type) : "";
     var rate = p.rate != null && Math.abs(p.rate) >= 200 ? (p.rate > 0 ? "  ↑ " : "  ↓ ") + C.thousands(Math.abs(Math.round(p.rate / 50) * 50)) + " ft/min" : "";
     $("rows").innerHTML =
@@ -419,7 +427,36 @@
       row("Seen by", p.src + " · " + Math.max(0, Math.round(nowS() - p.at)) + " s ago");
   }
   ph0();
-  function ph0() { $("photo").onerror = function () { this.hidden = true; $("photoBy").hidden = true; }; }
+  function ph0() {
+    $("photo").onerror = function () {
+      var src = this.getAttribute("src") || "";
+      if (spotBad[src] === false) { spotBad[src] = true; card(); return; }   // a Planespotters image failed: try airport-data's
+      this.hidden = true; $("photoBy").hidden = true; spotted(false);
+    };
+  }
+
+  // ------------------------------------------------------------------ Planespotters.net photos (free API, no key)
+  // Its terms: show the photographer's name next to the image, load the image from its own URL
+  // unchanged, keep the answers 24 h at most. Only the picked plane is asked, once per day.
+  var spot = {}, spotBad = {}, SPOT_TTL = 24 * 3600 * 1000, SPOT_RETRY = 10 * 60 * 1000;
+  function spotFor(hex) {
+    var s = spot[hex];
+    return s && s.ph && spotBad[s.ph.src] !== true ? s.ph : null;
+  }
+  function spotLook(hex) {
+    if (widget || !/^[0-9a-f]{6}$/i.test(hex || "")) return;   // the Home box shows no card; "~" ids are not ICAO
+    var s = spot[hex], now = Date.now();
+    if (s && (s.pending || now - s.at < (s.failed ? SPOT_RETRY : SPOT_TTL))) return;
+    spot[hex] = { pending: true, at: now };
+    net("https://api.planespotters.net/pub/photos/hex/" + hex.toUpperCase()).then(function (j) {
+      var a = j && j.photos && j.photos[0], t = a && (a.thumbnail_large || a.thumbnail);
+      var ok = t && /^https:\/\/t\.plnspttrs\.net\//.test(t.src || "") && /^https:\/\/www\.planespotters\.net\//.test(a.link || "");
+      spot[hex] = { at: Date.now(), ph: ok ? { src: t.src, link: a.link, by: String(a.photographer || "unknown") } : null };
+      if (ok && spotBad[t.src] !== true) spotBad[t.src] = false;
+      if (hex === sel) card();
+    }, function () { spot[hex] = { at: Date.now(), failed: true, ph: null }; });
+  }
+  function spotted(on) { $("card").classList.toggle("spotted", on); }   // the credit goes in a strip under the photo
 
   function select(hex) {
     sel = hex || "";
