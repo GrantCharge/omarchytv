@@ -127,7 +127,7 @@ resume are the same key on the TV).
 
 Use the TV as a second Hyprland monitor (`omarchy-tv screen extend`), or mirror and stop
 the session. After a successful extend the tab shows the layout and a way to move a window
-to that screen.
+to that screen. Mirroring is an unencrypted stream, so it needs `"castServe": true` in `config.json` (see [CAST.md](CAST.md#ports-and-privacy)); the extended monitor goes through the same stream.
 
 **Camera on the TV** (OmarchyTV 2.23, Android TV): **Start** opens a page in your browser,
 which asks for the webcam and microphone; the TV then asks its owner (Don't allow has the
@@ -253,6 +253,8 @@ listens on 8765 on the LAN; stop it when the TV is set up. The widget stores the
 pid (mode 0600, checked against `/proc`) so it can stop a bridge it started even after the
 shell restarts, and it never stops one started elsewhere.
 
+The bridge is plain HTTP, and an LG or Samsung TV cannot do Omarchy Link's encryption, so the bridge **does not serve your media folders** (Cinemarchy › Omarchy PC) unless you turn on `"castServe": true` in `config.json`. Without it the TV's list shows a message saying so. Turn it on only on a network you trust: the files then cross the LAN unencrypted.
+
 With the bridge on, Televideo, the Guide, AI LIVE and the night shift work from the bar:
 
 ![Televideo through the LG / Samsung bridge](screenshots/08b-lg-bridge-televideo.png)
@@ -281,10 +283,10 @@ unsigned manifest: those calls say so, the rest works. `omarchy-tv native forget
 - Pairing uses a single-use 6-digit code with SPAKE2: no offline guessing, and 5 attempts
   per code.
 - Every request, response and event is authenticated (HMAC with the pairing token),
-  timestamped and replay-protected. REST bodies can also be encrypted (AES-256-GCM) when
-  `python-cryptography` is installed and the TV advertises it. See
-  [PROTOCOL.md](PROTOCOL.md) §9 for what is not encrypted (paths, headers, file uploads,
-  WebSocket events and cast streams).
+  timestamped and replay-protected. Since 2.23.1 all bodies are also encrypted (AES-256-GCM) and
+  there is no plaintext fallback: REST bodies, file uploads (cast files, theme ZIPs) and WebSocket events.
+  `python-cryptography` is required, and the TV must run the launcher 2.23.1 or newer for files and events.
+  See [PROTOCOL.md](PROTOCOL.md) §5.1 and §9 for what is still visible (paths, headers, sizes, cast streams).
 - The TV cannot run commands on the PC. “PC” shortcuts are ids mapped to commands you
   wrote, and they ask for confirmation by default.
 - The six-digit pairing code and the LG/Samsung ask code are never shown whole in the

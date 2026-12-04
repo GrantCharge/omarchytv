@@ -7,9 +7,12 @@ Two routes, picked per item:
          opens the right app (YouTube, its own player, an Omarchy-styled image viewer, a text card,
          or the browser). Local files are uploaded over the signed channel when small enough.
 
-The PC opens no listening port unless the user opts in (--serve / "castServe": true, or --screen).
-Then a temporary HTTP server binds to the LAN address facing the TV only, answers only the
-TV's IP, serves one unguessable URL, and stops when playback ends, after idle, or at a hard deadline.
+Everything that goes to the TV over the Link is encrypted. Local files go as encrypted uploads (up to the TV's
+castUploadMax). The PC opens no listening port, and serves no plaintext bytes, unless the PC user opts in to
+UNENCRYPTED serving (--serve, or "castServe": true in config.json). That one switch also covers --screen and
+`console`. Then a temporary HTTP server binds to the LAN address facing the TV only, answers only the TV's IP,
+serves one unguessable URL, and stops when playback ends, after idle, or at a hard deadline. The bytes on that
+connection are plain HTTP: anyone on the LAN who can see the traffic can read them.
 """
 from __future__ import annotations
 
@@ -31,11 +34,19 @@ import urllib.parse
 from pathlib import Path
 
 from .. import config, netcheck
+from .. import crypto
+from ..client import FileBody
 
 KINDS = ("url", "youtube", "video", "audio", "image", "text")
 TEXT_MAX = 32 * 1024
 TITLE_MAX = 200
 UPLOAD_MAX_DEFAULT = 64 << 20
+# What this PC itself will send as an encrypted upload, whatever the TV says it accepts (checked with stat() before
+# any byte is read), and how many uploads run at once in this process. The body is encrypted from disk in 64 KiB
+# chunks, so memory stays at one chunk; the cap and the slot bound time, TV disk and bandwidth.
+SEND_MAX = 64 << 20
+MAX_UPLOADS = 1
+_upload_slots = threading.BoundedSemaphore(MAX_UPLOADS)
 END_STATES = {"ended", "stopped", "error"}
 YOUTUBE = re.compile(r"^https?://(?:www\.|m\.|music\.)?(?:youtube\.com/(?:watch\?(?:[^#]*&)?v=|shorts/|live/|embed/)"
                      r"|youtu\.be/)([A-Za-z0-9_-]{11})")
@@ -94,6 +105,12 @@ def text_item(text: str, title: str | None = None) -> dict:
     return {"kind": "text", "text": data, "title": (title or data.strip().splitlines()[0])[:TITLE_MAX]}
 
 
+def _read_head(p: Path) -> bytes:
+    """At most TEXT_MAX bytes + 4 of a file (a text card never shows more), never the whole file."""
+    with open(p, "rb") as f:
+        return f.read(TEXT_MAX + 4)
+
+
 def classify(target: str, kind: str | None = None, title: str | None = None, position=None,
              allow_text: bool = False) -> dict:
     """A link, a local file, or (allow_text) plain text -> the item we send."""
@@ -101,7 +118,7 @@ def classify(target: str, kind: str | None = None, title: str | None = None, pos
         raise CastError(f"unknown kind {kind!r}; one of: {', '.join(KINDS)}", "bad_request")
     if kind == "text":
         p = Path(target).expanduser()
-        return text_item(p.read_text(errors="replace") if p.is_file() else target, title or (p.name if p.is_file() else None))
+        return text_item(_read_head(p).decode("utf-8", "replace") if p.is_file() else target, title or (p.name if p.is_file() else None))
     s = (target or "").strip()
     if not s:
         raise CastError("nothing to send", "bad_request")
@@ -136,7 +153,7 @@ def classify(target: str, kind: str | None = None, title: str | None = None, pos
         mime = mimetypes.guess_type(p.name)[0] or ""
         k = kind or _kind_for(mime) or ("text" if p.suffix.lower() in TEXT_EXT or mime.startswith("text/") else None)
         if k == "text":
-            return text_item(p.read_bytes()[:TEXT_MAX].decode("utf-8", "replace"), title or p.name)
+            return text_item(_read_head(p).decode("utf-8", "replace"), title or p.name)
         if not k:
             raise CastError(f"{p.name}: not a video, audio, image or text file", "unsupported_kind")
         item = {"kind": k, "path": str(p), "mime": mime or "application/octet-stream", "size": p.stat().st_size,
@@ -263,6 +280,16 @@ def cast_stop(device: str | None) -> bool:
 
 
 # ------------------------------------------------------------------ opt-in temporary server
+UNENCRYPTED = ("unencrypted: the TV fetches these bytes over plain HTTP, readable by anyone who can see the LAN "
+               "traffic")
+
+
+def plaintext_allowed(cfg: dict | None, flag: bool = False) -> bool:
+    """The one switch for serving bytes from this PC unencrypted: --serve on the command, or "castServe": true in
+    config.json. Off unless the PC user turned it on; nothing the TV asks for can turn it on."""
+    return bool(flag or (cfg or {}).get("castServe") is True)
+
+
 def local_ip_for(host: str) -> str:
     """The address of this PC's interface that routes to `host` (no packet is sent)."""
     fam = socket.AF_INET6 if ":" in host else socket.AF_INET
@@ -272,10 +299,15 @@ def local_ip_for(host: str) -> str:
 
 
 class FileServer:
-    """Serves exactly one file, or one live stream, at one random URL, to one IP. Opt-in only."""
+    """Serves exactly one file, or one live stream, at one random URL, to one IP, over PLAIN HTTP. Opt-in only:
+    the caller must pass opt_in=True, which it gets from plaintext_allowed() (the PC user's --serve or castServe).
+    Without it nothing is bound, so a new call site that forgets the check fails closed."""
 
     def __init__(self, tv_host: str, name: str, mime: str, path: str | None = None, live_argv: list | None = None,
-                 idle: float = 600, lifetime: float = 4 * 3600):
+                 idle: float = 600, lifetime: float = 4 * 3600, *, opt_in: bool):
+        if opt_in is not True:
+            raise CastError("serving bytes from this PC is unencrypted and is off: allow it with --serve or "
+                            "\"castServe\": true in config.json", "serve_needed")
         bind = local_ip_for(tv_host)
         if not netcheck.is_lan_address(bind):
             raise CastError(f"refusing to serve on {bind}: not a LAN address", "not_lan")
@@ -474,6 +506,42 @@ def screen_item(cfg: dict) -> dict:
 
 
 # ------------------------------------------------------------------ route 2: OmarchyTV Link
+def upload_limit(caps: dict) -> int:
+    """File bytes this PC will upload: its own cap or the TV's, whichever is smaller. The TV's castUploadMax bounds the
+    request body, which is the file plus a 16-byte tag per 64 KiB chunk, so the file itself may be a little smaller."""
+    whole, rest = divmod(max(0, int(caps["uploadMax"])), crypto.STREAM_CHUNK + crypto.TAG)
+    tv_file = whole * crypto.STREAM_CHUNK + max(0, rest - crypto.TAG)
+    return min(SEND_MAX, tv_file)
+
+
+class upload_slot:
+    """One encrypted upload at a time per process; another request is declined at once, never queued or buffered."""
+
+    def __enter__(self):
+        if not _upload_slots.acquire(blocking=False):
+            raise CastError("another file is still being sent to the TV; try again when it has finished", "busy")
+        return self
+
+    def __exit__(self, *exc):
+        _upload_slots.release()
+        return False
+
+
+def _sha256_file(path: str, size: int) -> str:
+    """SHA-256 of a file read in 64 KiB pieces; refuses a file that is not `size` bytes any more."""
+    h, left = hashlib.sha256(), size
+    with open(path, "rb") as f:
+        while left > 0:
+            part = f.read(min(65536, left))
+            if not part:
+                break
+            h.update(part)
+            left -= len(part)
+        if left or f.read(1):
+            raise CastError(f"{Path(path).name} changed while it was being sent", "bad_upload")
+    return h.hexdigest()
+
+
 def link_caps(status: dict) -> dict:
     caps = status.get("capabilities") or []
     return {"cast": "cast" in caps, "upload": "cast-upload" in caps,
@@ -498,27 +566,43 @@ def via_link(client, item: dict, serve_ok: bool = False, wait: bool = False, out
     body["from"] = socket.gethostname()[:40]
     server = None
     if item.get("screen"):
-        server = FileServer(client.host, "screen.ts", item["mime"], live_argv=item["screen"], idle=60, lifetime=lifetime)
+        # a live stream cannot go through the encrypted upload: it is served as plain MPEG-TS, only when allowed
+        if not serve_ok:
+            raise CastError("mirroring the screen is an unencrypted stream (" + UNENCRYPTED + "), so it is off. Allow it "
+                            "with --serve or \"castServe\": true in config.json", "serve_needed")
+        server = FileServer(client.host, "screen.ts", item["mime"], live_argv=item["screen"], idle=60,
+                            lifetime=lifetime, opt_in=serve_ok)
         body["url"] = server.url
     elif item.get("path"):
-        size = item["size"]
-        if caps["upload"] and size <= caps["uploadMax"] and not (serve_ok and size > (8 << 20)):
-            data = Path(item["path"]).read_bytes()
-            sha = hashlib.sha256(data).hexdigest()
-            r = client.request("PUT", "/v1/cast/file", raw=data, content_type=item["mime"],
-                               timeout=max(30.0, len(data) / (1 << 20) * 2))
+        try:
+            size = os.stat(item["path"]).st_size   # the size checked below is the file's size now, before any read
+        except OSError as e:
+            raise CastError(f"{Path(item['path']).name}: cannot read it ({e.strerror or e})", "no_such_file") from e
+        body["size"] = size
+        limit = upload_limit(caps)
+        # Encrypted first, always: whatever fits goes as an encrypted upload, even when serving is allowed.
+        if caps["upload"] and size <= limit:
+            with upload_slot():
+                sha = _sha256_file(item["path"], size)
+                r = client.request("PUT", "/v1/cast/file", raw=FileBody(item["path"], size), content_type=item["mime"],
+                                   timeout=max(30.0, size / (1 << 20) * 2))
             if r.get("file") != sha:
                 raise CastError("the TV stored a different file", "bad_upload")
             body["file"] = sha
         elif serve_ok:
             server = FileServer(client.host, Path(item["path"]).name, item["mime"], path=item["path"],
-                                idle=idle, lifetime=lifetime)
+                                idle=idle, lifetime=lifetime, opt_in=serve_ok)
             body["url"] = server.url
+        elif not caps["upload"]:
+            raise CastError(f"{Path(item['path']).name} was not sent: this TV's launcher cannot receive encrypted files "
+                            "(update it to 2.23.1 or newer). Streaming it from this PC is unencrypted and is off; "
+                            "allow it with --serve or \"castServe\": true in config.json", "no_encrypted_upload")
         else:
-            mb = lambda n: f"{n / (1 << 20):.0f} MiB"
-            limit = f"up to {mb(caps['uploadMax'])}" if caps["upload"] else "no uploads"
-            raise CastError(f"{Path(item['path']).name} is {mb(size)}; the TV accepts {limit}. Add --serve to stream it "
-                            "from this PC (a temporary port, for the TV only, closed after playback)", "too_large")
+            mb = lambda n: f"{n / (1 << 20):.2f} MiB".replace(".00 ", " ")
+            raise CastError(f"{Path(item['path']).name} is {mb(size)}; at most {mb(limit)} can go over the encrypted "
+                            "link (this PC's limit, or the TV's if lower). Streaming a bigger file from this PC is unencrypted and is off; allow "
+                            "it with --serve or \"castServe\": true in config.json (a temporary port, for the TV only, "
+                            "closed after playback)", "too_large")
     events = client.events() if (server or wait) else None
     q: "queue.Queue" = queue.Queue()
     if events:
@@ -535,7 +619,8 @@ def via_link(client, item: dict, serve_ok: bool = False, wait: bool = False, out
         if server:
             result["served"] = True   # #82: a stream the TV must fetch from this PC (the CLI hints at ufw if it fails)
             result["tvIp"] = server.allow
-            out(f"Serving {item['title']} to the TV only, at a one-time address; stops when playback ends.")
+            out(f"Serving {item['title']} to the TV only, at a one-time address; stops when playback ends. "
+                "This stream is unencrypted (plain HTTP on the LAN).")
         if not events:
             return result
         last_ping = time.time()

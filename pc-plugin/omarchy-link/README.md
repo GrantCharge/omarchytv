@@ -26,7 +26,7 @@ questions show up on the TV and you approve them from the couch, or from the bar
  Omarchy PC                                        TV on the same LAN
  ┌──────────────────────────────┐                  ┌──────────────────────────────────┐
  │ bar widget (QML)             │                  │ OmarchyTV launcher (Android TV)  │
- │   └ omarchy-link session ────┼── signed HTTPS ─▶│   Omarchy Link server :47800     │
+ │   └ omarchy-link session ────┼── AES-GCM+HMAC ─▶│   Omarchy Link server :47800     │
  │ omarchy-link CLI / MCP tools │   + WebSocket    │   (pairing code, then a token)   │
  │ AI CLIs already signed in    │◀── questions ────│   remote service, call screen    │
  │ omarchy-tv webos-serve :8765 │◀── HTTP bridge ──│ OmarchyTV app (LG webOS/Samsung) │
@@ -34,8 +34,10 @@ questions show up on the TV and you approve them from the couch, or from the bar
 ```
 
 - **Android / Google TV** (OmarchyTV launcher): the TV is the server, the PC the client. You pair once with the
-  6-digit code the TV shows; both sides prove they know it (SPAKE2) and derive a token that signs every
-  request, answer and event. Nothing leaves your LAN and the PC opens no port.
+  6-digit code the TV shows; both sides prove they know it (SPAKE2) and derive a token that signs and
+  encrypts (AES-256-GCM, always on) every request, answer, file and event. There is no TLS: request paths,
+  headers, sizes and timing stay visible on the LAN (see [PROTOCOL.md](docs/PROTOCOL.md) §5.1 and §9).
+  Nothing leaves your LAN and the PC opens no port.
 - **LG webOS and Samsung Tizen** (OmarchyTV TV app): those TVs cannot host a server, so the PC runs a small
   bridge (`omarchy-tv webos-serve`, port **8765**, only while you start it from the LG · Samsung tab). With
   `omarchy-tv native pair` the bar can also drive the TV's own remote (LG SSAP, Samsung remote channel).
@@ -78,7 +80,10 @@ an older TV keeps working as before.
 - **Marketplace note (network)**: the widget opens no port by itself. The LG / Samsung bridge
   (`omarchy-tv webos-serve`) listens on port **8765 only while it runs**, and it starts only from the bar's
   LG · Samsung button. The bar keeps its pid (0600, checked against `/proc`) so it can stop a bridge it started
-  even after the shell restarted, and never touches one started elsewhere.
+  even after the shell restarted, and never touches one started elsewhere. The PC serves no media in plaintext:
+  files, whether you send them or the TV asks for them, go as encrypted uploads (at most 64 MiB, size checked before
+  the file is read, streamed from disk in 64 KiB pieces, one upload at a time), or are declined when too big or busy. Only if you turn on `"castServe": true` (or pass `--serve`) does it open a temporary, TV-only plain-HTTP
+  port, for a big file, `--screen` or `console`: off by default, documented as unencrypted.
 - What the TV still cannot do (typing into other apps' fields on Android TV, arrows on Android 12 and older,
   the PC as a webcam for Meet or Zoom on the TV, power, and the rest) is listed with what the TV would need in
   [docs/plugin-roadmap.md](docs/plugin-roadmap.md).
@@ -86,7 +91,7 @@ an older TV keeps working as before.
   shortcuts (`widgets.json`), including "run on PC" shortcuts you whitelist.
 - **AI agents on the TV** (off by default): live status of Claude Code, Codex, Grok CLI and Hermes sessions (Grok Bot presence, Gemini best effort). Optionally, instructions from the TV with PC-side confirmation. `omarchy-link agents preview|enable`. See [docs/AGENTS.md](docs/AGENTS.md).
 - **TV prompt**: `omarchy-link prompt set <user> [host]` sends `user@host` with the theme.
-- **Send to TV**: `omarchy-link cast <link|file>`, `--clipboard`, `--text`, experimental `--screen`; Google Cast via `catt` works on any Cast TV today, the OmarchyTV launcher adds text, images and uploads over the signed channel. Bar buttons, launcher and "Open with" entries (`omarchy-link desktop`). See [docs/CAST.md](docs/CAST.md).
+- **Send to TV**: `omarchy-link cast <link|file>`, `--clipboard`, `--text`, experimental `--screen` (an unencrypted stream, needs `--serve` or `castServe`); Google Cast via `catt` works on any Cast TV today, the OmarchyTV launcher adds text, images and encrypted uploads over the signed channel. Bar buttons, launcher and "Open with" entries (`omarchy-link desktop`). See [docs/CAST.md](docs/CAST.md).
 - **AI credits pane**: mirrors the AI-usage widget in your Omarchy bar (the built-in Agents panel by default; also Omacash, claudebar, ai-usagebar…; `omarchy-link ai setup`; Omacash and the others are opt-in with `omarchy-link ai sources enable omacash` or from the TV's AI-pane switches), so the TV shows the same numbers. Without one: Claude Code and Codex plan usage read from the tools already signed in on the PC,
   with **no API keys**. Manual entries and API fallbacks cover the rest.
 - **Voice assistant relay**: the TV's `> ask` sends what you said to the PC. The PC answers with an AI that
@@ -129,7 +134,8 @@ omarchy-link hook add
 The widget sits on the right of the bar by default; move it from the bar settings. Every release also ships
 `omarchy-link-<version>.tar.gz` with the same folder.
 
-Requirements: Omarchy 4.5, `python3` (standard library only), `ffmpeg` or ImageMagick for the wallpaper,
+Requirements: Omarchy 4.5, `python3` with the `python-cryptography` package (the plugin
+refuses to run without it, it never falls back to plaintext), `ffmpeg` or ImageMagick for the wallpaper,
 `playerctl` (optional, for "now playing"). All of these ship with Omarchy. The plugin opens no
 port and needs no firewall change, except port 8765 while you have started the LG / Samsung
 bridge from its button. See the [usage guide](docs/GUIDE.md) for the full list (Android TV vs
@@ -231,7 +237,7 @@ omarchy-link agents approvals on|off [--speak]   # Claude Code's permission prom
 omarchy-link hook add [all|theme-set post-boot post-update battery-low font-set] | remove | list
 omarchy-link remind 20m TEXT | list | cancel ID
 omarchy-link room post NAME TEXT [--from WHO] | clear NAME | list
-omarchy-link console [--tmux TARGET | --file LOG]
+omarchy-link console [--tmux TARGET | --file LOG] --serve   # plain HTTP on the LAN, so it needs --serve or castServe
 omarchy-link tailscale on|off|status|acl
 omarchy-link tv logs | diagnostics | backup [FILE] | restore FILE | keepalive [auto|on|off] | home
 ```
@@ -276,7 +282,7 @@ Files live in `~/.config/omarchy-link/`. See `examples/`.
 
 | File | What |
 |---|---|
-| `config.json` | `themeSync`, `screensaverSync` (push `~/.config/omarchy/branding/screensaver.txt` to the TV screensaver, default on), `themeFromTv` (TV may switch the PC theme, default on; the TV side is off until enabled there), `powerFromTv` / `powerGraceS` (TV off → PC suspends after 60 s; TV on wakes it), `updateFromTv` (LG/Samsung "Update via PC"), `liftoffToTv`, `livingToTv` / `githubUser` / `githubRepos` / `xApi` / `xPollMinutes` / `xMonthlyUsd` (Living screensaver), `tizenProfile` / `webosDevice` (where the TV update installs), `wallpaperSync`, `pcPane`, `aiCredits`, `aiRefreshMinutes`, `aiSourcesFromTv`, `agentMonitor`, `agentControlFromTv`, `agentConfirm`, `agentToolApprovalFromTv`, `prompt`, `castPrefer` (`cast`\|`link`), `castDevice`, `castServe`, `screenCommand`, `assistant`, `allowOtherSubnets`, `actions` (PC commands a TV shortcut may run: `{"lock": {"label": "Lock PC", "exec": ["omarchy-system-lock"], "confirm": true}}`) |
+| `config.json` | `themeSync`, `screensaverSync` (push `~/.config/omarchy/branding/screensaver.txt` to the TV screensaver, default on), `castServe` (UNENCRYPTED plain-HTTP serving from this PC for big files, `--screen` and `console`, default off, same as `--serve`), `themeFromTv` (TV may switch the PC theme, default on; the TV side is off until enabled there), `powerFromTv` / `powerGraceS` (TV off → PC suspends after 60 s; TV on wakes it), `updateFromTv` (LG/Samsung "Update via PC"), `liftoffToTv`, `livingToTv` / `githubUser` / `githubRepos` / `xApi` / `xPollMinutes` / `xMonthlyUsd` (Living screensaver), `tizenProfile` / `webosDevice` (where the TV update installs), `wallpaperSync`, `pcPane`, `aiCredits`, `aiRefreshMinutes`, `aiSourcesFromTv`, `agentMonitor`, `agentControlFromTv`, `agentConfirm`, `agentToolApprovalFromTv`, `prompt`, `castPrefer` (`cast`\|`link`), `castDevice`, `castServe`, `screenCommand`, `assistant`, `allowOtherSubnets`, `actions` (PC commands a TV shortcut may run: `{"lock": {"label": "Lock PC", "exec": ["omarchy-system-lock"], "confirm": true}}`) |
 | `widgets.json` | extra panes and shortcuts for the TV |
 | `ai.json` | AI credits: which bar widget to mirror (`omarchy-link ai setup`), manual entries, API fallbacks, auto-detection. See [docs/AI-CREDITS.md](docs/AI-CREDITS.md). |
 | `assistant.json` | voice assistant providers, default, memory, API fallbacks. See [docs/ASSISTANT.md](docs/ASSISTANT.md). |
@@ -291,10 +297,18 @@ Keys, when you choose to use API providers, are referenced (`env:NAME`, `file:PA
 - The TV is the server and the PC the client. Omarchy's default-deny firewall stays as it is.
 - Pairing uses a single-use 6-digit code with SPAKE2: no offline guessing, and 5 attempts per code.
 - Every request, response and event is authenticated (HMAC with the pairing token), timestamped
-  and replay-protected. Since 2.13, REST request and response bodies are also encrypted (AES-256-GCM)
-  when `python-cryptography` is installed and the TV advertises `enc-a256gcm`. Paths, headers, file
-  uploads, WebSocket events (including AI questions and answers) and cast streams are not encrypted
-  (see PROTOCOL.md §9).
+  and replay-protected. Since 2.23.1 everything the PC sends or accepts after pairing is also encrypted
+  with AES-256-GCM, and it is not optional: REST bodies and answers, uploaded cast files and theme ZIPs
+  (streamed in 64 KiB authenticated chunks) and WebSocket events (including AI questions and answers). There
+  is no plaintext mode and no downgrade: with a launcher older than 2.23.1 the plugin refuses to upload
+  files or open the event socket, and tells you to update the TV. Request paths, headers, sizes and timing
+  are still visible on the LAN, and there is no TLS (see PROTOCOL.md §5.1 and §9). Cast
+  URLs are fetched by the TV from their source and are not part of Link. The PC serves no bytes in plaintext
+  unless you turn on `"castServe": true` (or `--serve`): files that fit the TV's upload limit are always
+  encrypted, bigger files are declined, and only that opt-in lets the PC serve a big file, the screen mirror or
+  the console page as plain HTTP (TV-only, one-time URL, readable on the LAN).
+- Runtime files (locks, liftoff state) live in a `0700` directory that is checked with `lstat` (a real
+  directory, yours, not a symlink); if it is not, the plugin refuses to use it.
 - The TV can't run commands on the PC. "PC" shortcuts are ids mapped to commands you wrote, and
   they ask for confirmation by default. The assistant runs AI CLIs with tools and MCP off, in an empty temp dir.
 - The pairing code and the LG/Samsung ask code are never shown whole in the widget (two characters, then dots).

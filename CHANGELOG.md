@@ -1,5 +1,94 @@
 # Changelog
 
+## [2.23.2] — 2026-12-03 (`versionCode 34`; Android TV launcher and the Omarchy Link plugin 2.23.2; webOS, Tizen and the `omarchy-tv` command's version stay 2.23.0)
+
+Security release. It completes the Omarchy plugin marketplace security review
+([#16147](https://github.com/omacom/omarchy-plugin-marketplace/issues/16147)): after 2.23.1 the control messages and
+uploads were encrypted, but the PC could still serve a media file to the TV over plain HTTP by default. Now it never
+does unless you turn that on. The plugin carries the fix and works with the 2.23.1 launcher; the 2.23.2 launcher only
+adds a clearer message (below), so update both when you can.
+
+### Security
+
+- **A file the TV asks for (Cinemarchy › PC folders) is delivered encrypted, or declined.** Until now the PC served
+  such a file over plain HTTP whenever it was larger than 8 MiB, or the TV had no upload capability. Now every file up
+  to the TV's upload limit (64 MiB) goes as the encrypted `A256GCM-STREAM` upload and plays from the TV's disk; a bigger
+  file is declined and Cinemarchy's list says why.
+- **Unencrypted serving exists only as an opt-in of the PC user**: `"castServe": true` in `config.json` or `--serve`.
+  It covers a file too big to upload, `cast --screen` (the screen mirror, a live stream), `omarchy-link console` and
+  `omarchy-tv send`'s big files and local subtitles. Off by default, documented as unencrypted, and nothing the TV
+  sends can enable it. The plugin fails closed: the server classes refuse to start without the explicit opt-in.
+- **The LG/Samsung bridge (`omarchy-tv webos-serve`) serves no media unless the PC user allows it.** Its Cinemarchy
+  routes (`/v1/media/list`, `/f/`, `/s/`) are plain HTTP, and webOS/Tizen cannot do Link's encryption, so they answer
+  `403 plaintext_off` (shown in the TV's list) unless `"castServe": true`. Same single switch. No change to the webOS
+  or Tizen apps was needed.
+- Consequence to know: screen mirroring (including the bar's Mirror button) and `console` now do nothing, with a clear
+  message, until `castServe` is turned on. Files above 64 MiB are declined by default.
+
+### Changed
+
+- **Android launcher**: when the PC declines a file, Cinemarchy's `[!]` row shows the whole reason (it was clipped to 24
+  characters) and a second line (`errorDetail`). The decline works on launcher 2.23.1 too, with a shorter title.
+
+### Omarchy Link plugin update (3 December 2026, plugin only, same version number)
+
+A follow-up review of the marketplace ([#16147](https://github.com/omacom/omarchy-plugin-marketplace/issues/16147))
+asked for sender-side limits on the encrypted upload. The plugin tarballs of this release were rebuilt with the fix;
+the launcher, the `v2.23.2` tag and the APK are unchanged and no new version number was needed.
+
+- **The PC bounds its own uploads.** A file is `stat()`ed before any byte is read and is sent only if it fits
+  `min(64 MiB, what the TV's upload limit allows)`; otherwise it is declined with a reason, whatever the TV claims to
+  accept. The TV's limit counts the 16-byte tag of each 64 KiB chunk, so a file a few KiB under 64 MiB may now be
+  declined by the PC instead of being refused by the TV after the transfer.
+- **One encrypted upload at a time** per plugin process: a second request is declined at once ("busy"), never queued
+  or buffered, and the TV can have at most four `media_play` requests in flight.
+- **No more whole-file buffering.** The file is hashed and encrypted from disk in 64 KiB `A256GCM-STREAM` chunks, so
+  memory stays at about one chunk for any size (tested with a 48 MiB sparse file). The wire format is unchanged: it
+  works with launchers 2.23.1 and 2.23.2. Text cards read at most 32 KiB of a file.
+
+### Compatibility
+
+- Plugin 2.23.2 with a 2.23.1 launcher: everything works (uploads are the same encrypted stream); a declined file shows a short title only.
+- Launcher 2.23.2 with a 2.23.1 plugin: unchanged behaviour (the plugin still serves large files in plaintext, so update the plugin).
+
+## [2.23.1] — 2026-12-03 (`versionCode 33`; Android TV launcher and the Omarchy Link plugin 2.23.1; webOS, Tizen and `omarchy-tv` stay 2.23.0)
+
+Security release. It brings the Omarchy Link plugin in line with the security review of the Omarchy plugin marketplace
+([#16147](https://github.com/omacom/omarchy-plugin-marketplace/issues/16147)): encryption is mandatory, file and theme uploads are encrypted, and the plugin's runtime directory
+is safe. The launcher and the plugin change together, so **update the TV and the plugin together** (TV first).
+
+### Security
+
+- **Everything the PC sends to the TV is encrypted, and it is no longer optional.** The Omarchy Link plugin used
+  AES-256-GCM only when the TV advertised it, left file uploads (cast files, theme ZIPs) signed but not encrypted
+  (2.23.0), and sent event frames with an HMAC only. Now `python-cryptography` is required, there is no plaintext
+  fallback and no `OMARCHY_LINK_ENCRYPT=0`, uploads go as authenticated 64 KiB AES-GCM chunks
+  (`X-OTV-Enc: A256GCM-STREAM`, streamed to disk on the TV with bounded memory) and event frames are encrypted both
+  ways. A TV that cannot decrypt is refused, not downgraded. Request paths, headers, sizes and timing are still
+  visible on the LAN and there is no TLS; PROTOCOL.md §5.1 and §9 say exactly what is and is not covered.
+- **The launcher decrypts those uploads and events** (new capabilities `enc-a256gcm-stream` and `enc-ws`). This is the
+  real fix for the `415` of 2.13 to 2.22, replacing the 2.23.0 workaround. A launcher still serves signed
+  requests that carry no `X-OTV-Enc` (the phone companion, third-party clients) and the 2.12 event frames of older
+  plugins.
+- **The pairing token is no longer a Bearer credential on `/mcp` and `/v1/mcp`.** It is the link's HMAC and
+  encryption key and had no nonce or timestamp there. Use an app token (`omarchy-link token add NAME --scope
+  read|notify|control`, revocable) or the paired PC's signed request (`omarchy-link mcp` already does).
+- **The plugin's runtime directory fails closed**: created 0700, checked with `lstat` (a real directory, yours, not a
+  symlink), tightened through an `O_NOFOLLOW` descriptor; `$XDG_RUNTIME_DIR` is used only when it is absolute, real,
+  yours and 0700. Otherwise nothing is written and the command says why.
+
+### Fixed
+
+- **Omarchy Link popup**: the Remote tab no longer runs past the bottom of the card; the content scrolls (#180,
+  thanks to @ozz1ee-dev for the diagnosis and the fix).
+
+### Compatibility
+
+- Update the TV and the plugin together: the review fixes (#16147) need both sides.
+- Plugin 2.23.1 with a launcher older than 2.23.1: REST calls work from 2.13 on; cast files, theme ZIPs and the event
+  socket are refused with "update the TV to 2.23.1" (never sent in the clear). Before 2.13 nothing works.
+- Launcher 2.23.1 with a plugin from 2.12 to 2.23.0: unchanged.
+
 ## [2.23.0] — 2026-11-28 (`versionCode 32`; webOS 2.23.0, Tizen 2.23.0, PC plugins 2.23.0)
 
 ### The bar becomes the TV's remote
