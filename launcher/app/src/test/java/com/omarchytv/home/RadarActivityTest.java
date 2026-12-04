@@ -21,6 +21,9 @@ public class RadarActivityTest {
         assertTrue(RadarActivity.asset("/assets/radar/radar-land.js"));
         assertTrue(RadarActivity.asset("/assets/pulse/pulse-tv-hub.js"));
         assertTrue(RadarActivity.asset("/assets/pulse/pulse-tv-data.js"));
+        assertFalse(RadarActivity.asset("/assets/saver/qrcode.js"));
+        assertFalse(RadarActivity.asset("/assets/saver/qr.js"));
+        assertFalse(RadarActivity.asset("/assets/saver/index.html"));
         assertFalse(RadarActivity.asset("/assets/pulse/pulse.js"));
         assertFalse(RadarActivity.asset("/assets/games/index.html"));
         assertFalse(RadarActivity.asset("/assets/radar/../remotes.json"));
@@ -33,6 +36,9 @@ public class RadarActivityTest {
         assertTrue(RadarActivity.picture("https", "server.arcgisonline.com"));
         assertTrue(RadarActivity.picture("https", "airport-data.com"));
         assertTrue(RadarActivity.picture("https", "image.airport-data.com"));
+        assertTrue(RadarActivity.picture("https", "t.plnspttrs.net"));
+        assertFalse(RadarActivity.picture("https", "api.planespotters.net"));   // its JSON goes through the launcher
+        assertFalse(RadarActivity.picture("https", "evil.t.plnspttrs.net.example"));
         assertFalse(RadarActivity.picture("http", "server.arcgisonline.com"));
         assertFalse(RadarActivity.picture("https", "evilairport-data.com"));
         assertFalse(RadarActivity.picture("https", "server.arcgisonline.com.evil.example"));

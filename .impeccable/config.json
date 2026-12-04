@@ -38,6 +38,15 @@
         ],
         "createdAt": "2026-11-27T01:32:52.079Z",
         "reason": "assistant decision (user delegated): upstream piermark/omarchytv file merged unchanged in 2.22; fork does not edit it to avoid merge conflicts; theme palette colour, not a fork design choice"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "launcher/app/src/main/assets/radar/index.html"
+        ],
+        "createdAt": "2026-12-04T00:20:11.766Z",
+        "reason": "Claude: hidden <img id=photo> whose src radar.js sets at run time; it is in upstream already"
       }
     ]
   }
