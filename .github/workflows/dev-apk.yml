@@ -10,6 +10,13 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
+      - name: Use fixed debug signing key
+        env:
+          DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          test -n "$DEBUG_KEYSTORE_B64" || { echo "DEBUG_KEYSTORE_B64 secret is missing"; exit 1; }
+          mkdir -p ~/.android
+          echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
       - name: Build dev copy (com.omarchytv.home.dev)
         working-directory: launcher
         run: ./gradlew -PdevSuffix :app:assembleDebug --console=plain
