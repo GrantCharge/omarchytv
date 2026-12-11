@@ -6,6 +6,16 @@ Created by **[Marco Porro](https://www.marcoporro.it)** ([x.com/MarcoPorro](http
 
 Official Synchronized Repositories: **[GitHub (`github.com/piermark/omarchytv`)](https://github.com/piermark/omarchytv)** · **[GitLab (`gitlab.com/piermark/omarchytv`)](https://gitlab.com/piermark/omarchytv)**
 
+> [!NOTE]
+> **This is a personal fork** of [piermark/omarchytv](https://github.com/piermark/omarchytv), kept in sync with upstream (now at **2.24.0**). Everything below this box is the upstream README. The fork adds:
+>
+> - **Plane radar** (Android TV): a full-screen live map of the planes around the TV, a radar box at the top left of Home (`homeWidgets.radar`), and a radar screensaver (Settings > Screensaver > Logo > Plane radar). Ranges from 25 to 500 nm, flight cards with flight number, type, route bar, arrival time and altitudes, and aircraft photos from [Planespotters.net](https://www.planespotters.net).
+> - **OpenSky** as a second plane feed, with sign-in from the launcher (one read a minute).
+> - **Pulse screensaver tweaks**: the planes panel full time at 200 nm (nearest five), no earthquakes panel, racing at the bottom of the right column, the Omarchy releases panel off by default.
+> - **Home widgets**: a racing widget (the remaining 2026 F1 and MotoGP weekends in one time zone), AI credits next to the weather, and a weather card with a sunrise/sunset arc and the moon phase at night.
+> - **AirPods**: one-press AirPods Pro connect on the home bar, with the AirPods' real name as the label.
+> - **Cloud dev build**: the [Dev APK](.github/workflows/dev-apk.yml) workflow builds the dev copy (`com.omarchytv.home.dev`) on GitHub Actions, signed with a fixed debug key, so it installs over itself without an uninstall. Run it from the Actions tab, download the `omarchytv-dev-apk` artifact, and install it with `adb install -r`.
+
 Published: **10 December 2026 (latest release: 2.24.0 — Android TV launcher, LG webOS, Samsung Tizen, the Omarchy Link plugin and `omarchy-tv`; Hisense VIDAA experimental)** (`versionCode 35`) · Mobile Companion **2.13.0-beta** · Cinemarchy **0.1.0-alpha** · License **MIT**
 
 [![OmarchyTV 2.21: your TV, wired into your AI agents. Click to watch the 68-second video](docs/media/omarchytv-2.21.png)](docs/media/omarchytv-2.21.mp4)
