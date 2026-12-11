@@ -15,11 +15,16 @@ jobs:
           DEBUG_KEYSTORE_B64: ${{ secrets.DEBUG_KEYSTORE_B64 }}
         run: |
           test -n "$DEBUG_KEYSTORE_B64" || { echo "DEBUG_KEYSTORE_B64 secret is missing"; exit 1; }
-          mkdir -p ~/.android
-          echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          echo "$DEBUG_KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/debug.keystore"
       - name: Build dev copy (com.omarchytv.home.dev)
         working-directory: launcher
-        run: ./gradlew -PdevSuffix :app:assembleDebug --console=plain
+        # Standard Android debug-key alias and password (not secret).
+        run: >
+          ./gradlew -PdevSuffix :app:assembleDebug --console=plain
+          -Pandroid.injected.signing.store.file="$RUNNER_TEMP/debug.keystore"
+          -Pandroid.injected.signing.store.password=android
+          -Pandroid.injected.signing.key.alias=androiddebugkey
+          -Pandroid.injected.signing.key.password=android
       - uses: actions/upload-artifact@v4
         with:
           name: omarchytv-dev-apk
