@@ -309,6 +309,24 @@
     g.drawImage(mapC, 0, 0);
     g.setTransform(dpr, 0, 0, dpr, 0, 0);
     var base = U * 0.05, boxes = [], shown = [];
+    // boxes are also filed in a grid of 128 px cells, so a name is only checked against its neighbours, not every box
+    var cells = {};
+    function cellKey(gx, gy) { return (gx + 1024) * 2048 + (gy + 1024); }
+    function addBox(b) {
+      var id = boxes.length, x1 = Math.floor((b[0] + b[2]) / 128), y1 = Math.floor((b[1] + b[3]) / 128), gx, gy, key;
+      boxes.push(b);
+      for (gx = Math.floor(b[0] / 128); gx <= x1; gx++) for (gy = Math.floor(b[1] / 128); gy <= y1; gy++) {
+        key = cellKey(gx, gy); (cells[key] || (cells[key] = [])).push(id);
+      }
+    }
+    function crowded(b, skip) {
+      var x1 = Math.floor((b[0] + b[2]) / 128), y1 = Math.floor((b[1] + b[3]) / 128), gx, gy, a, n;
+      for (gx = Math.floor(b[0] / 128); gx <= x1; gx++) for (gy = Math.floor(b[1] / 128); gy <= y1; gy++) {
+        a = cells[cellKey(gx, gy)];
+        if (a) for (n = 0; n < a.length; n++) if (a[n] !== skip && over(b, boxes[a[n]])) return true;
+      }
+      return false;
+    }
     for (i = 0; i < list.length; i++) {
       var p = list[i], here = C.now(p, t);
       p.la += (here[0] - p.la) * 0.4; p.lo += (here[1] - p.lo) * 0.4;   // a new position is eased in, not jumped to
@@ -334,7 +352,7 @@
         g.drawImage(sp, -size / 2, -size / 2, size, size); g.restore();
       }
       s.bi = boxes.length; s.size = size;
-      boxes.push([s.x - size * 0.4, s.y - size * 0.4, size * 0.8, size * 0.8]);
+      addBox([s.x - size * 0.4, s.y - size * 0.4, size * 0.8, size * 0.8]);
     }
     // the names: the picked one first, then the others where there is room
     g.font = "600 " + Math.round(U * 0.0195) + "px Roboto, sans-serif"; g.textAlign = "left"; g.textBaseline = "middle";
@@ -343,12 +361,11 @@
       var tw = g.measureText(s2.name).width, x = s2.x + s2.size * 0.52, y = s2.y + s2.size * 0.3, k;
       var cands = [[x, y], [s2.x - s2.size * 0.52 - tw, y], [x, s2.y - s2.size * 0.4], [s2.x - tw / 2, s2.y + s2.size * 0.72]], put = null;
       for (var c2 = 0; c2 < cands.length && !put; c2++) {
-        var bx = [cands[c2][0] - 2, cands[c2][1] - th / 2, tw + 4, th], hit = false;
-        for (k = 0; k < boxes.length && !hit; k++) if (k !== s2.bi && over(bx, boxes[k])) hit = true;
-        if (!hit || s2.hex === sel) put = bx;
+        var bx = [cands[c2][0] - 2, cands[c2][1] - th / 2, tw + 4, th];
+        if (s2.hex === sel || !crowded(bx, s2.bi)) put = bx;
       }
       if (!put) return;
-      boxes.push(put);
+      addBox(put);
       halo(g, s2.name, put[0] + 2, put[1] + th / 2, s2.hex === sel ? "#ffd9d5" : "#fff", look.halo, 3.2);
     });
     if (picked) {
