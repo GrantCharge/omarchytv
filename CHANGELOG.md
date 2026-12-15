@@ -1,5 +1,18 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+
+- **Radar: plane names stay readable** (full screen, Home widget and screensaver). A plane's name no longer sits on
+  an airport's pin or name, the top bar, the clock, the plane card, the key hints or the map credit; it takes the next
+  free spot, or is left out when there is none.
+
+### Changed
+
+- **Radar: faster name placement.** Plane names are placed with a grid, so each name is checked only against the
+  names near it, not every name on the map.
+
 ## [2.24.0] — 2026-12-10 (`versionCode 35`; Android TV launcher, LG webOS, Samsung Tizen, the Omarchy Link plugin and the `omarchy-tv` command 2.24.0; Hisense VIDAA experimental)
 
 The end-of-year release: build the TV by talking, open widgets, AI themes, OmarchyTV Wrapped, the New Year countdown,
