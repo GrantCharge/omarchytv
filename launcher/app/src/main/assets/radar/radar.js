@@ -332,6 +332,13 @@
       return false;
     }
     for (i = 0; i < aptBoxes.length; i++) addBox(aptBoxes[i]);
+    // the page's own panels (top bar, clock, card, key hints, map credit): plane names keep off them too
+    ["top", "clock", "card", "hint", "credit"].forEach(function (id) {
+      var el = $(id), r;
+      if (!el || el.hidden) return;
+      r = el.getBoundingClientRect();
+      if (r.width > 0 && r.height > 0) addBox([r.left - 4, r.top - 4, r.width + 8, r.height + 8]);
+    });
     for (i = 0; i < list.length; i++) {
       var p = list[i], here = C.now(p, t);
       p.la += (here[0] - p.la) * 0.4; p.lo += (here[1] - p.lo) * 0.4;   // a new position is eased in, not jumped to
