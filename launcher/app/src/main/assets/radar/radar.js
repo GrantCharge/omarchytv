@@ -116,6 +116,7 @@
     c.lineWidth = Math.max(1, r * 0.22); c.strokeStyle = "#fff"; c.stroke();
     c.beginPath(); c.arc(x, y - r * 1.9, r * 0.36, 0, Math.PI * 2); c.fillStyle = "#fff"; c.fill();
   }
+  var aptBoxes = [];   // where drawMap put the airport pins and names, so plane names are not put over them
   function drawMap() {
     var c = mg, look = LOOK[style], m = C.MAPS[style], ts = C.tiles(V), i;
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -145,14 +146,17 @@
     c.setLineDash([]);
     // the airports, the big ones named first
     var boxes = [], pr = U * 0.0125;
+    aptBoxes = [];
     c.font = "700 " + Math.round(U * 0.019) + "px Roboto, sans-serif"; c.textBaseline = "top";
     airports.slice().sort(function (a, b) { return (b.big ? 1 : 0) - (a.big ? 1 : 0); }).forEach(function (a) {
       var q = V.project(a.lat, a.lon);
       if (q[0] < -20 || q[0] > W + 20 || q[1] < -20 || q[1] > H + 40) return;
       drawPin(c, q[0], q[1], a.big ? pr : pr * 0.8);
+      var r = a.big ? pr : pr * 0.8;
+      aptBoxes.push([q[0] - r, q[1] - r * 2.9, r * 2, r * 2.9]);   // the pin: plane names keep off it
       var tw = c.measureText(a.iata).width, bx = [q[0] - tw / 2 - 2, q[1] + 2, tw + 4, U * 0.024];
       for (var k = 0; k < boxes.length; k++) if (over(bx, boxes[k])) return;
-      boxes.push(bx);
+      boxes.push(bx); aptBoxes.push(bx);   // and the airport's name
       halo(c, a.iata, q[0], q[1] + 3, "#fff", "rgba(0,0,0,0.75)", 3);
     });
     // the home
@@ -327,6 +331,7 @@
       }
       return false;
     }
+    for (i = 0; i < aptBoxes.length; i++) addBox(aptBoxes[i]);
     for (i = 0; i < list.length; i++) {
       var p = list[i], here = C.now(p, t);
       p.la += (here[0] - p.la) * 0.4; p.lo += (here[1] - p.lo) * 0.4;   // a new position is eased in, not jumped to
