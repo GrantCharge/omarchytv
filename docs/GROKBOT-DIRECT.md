@@ -11,7 +11,7 @@ It's an addition. Nothing else changes:
 - "open Netflix" / "apri YouTube" still opens the installed app locally first, with no network call.
 - OmarchyTV Ask and its agents (Claude, Codex, Hermes and the others) are untouched. If you pick Ask as the companion agent, Ask still wins.
 
-It works on Android TV, LG webOS and Samsung Tizen (from 2.13.8).
+It works on Android TV.
 
 > [!NOTE]
 > By default replies go through the free public [ntfy.sh](https://ntfy.sh), which allows 250 messages per day per
@@ -105,10 +105,6 @@ Keep the key private: anyone who has it can start your routine.
 2. **Sender key** › type the key. The menu only shows `crsr_••••••••` plus the last 4 characters.
 3. **Grok Bot diretto (senza PC)** › on.
 4. **Leggi risposte ad alta voce** is on by default (Android TextToSpeech). Turn it off for text only.
-
-**LG webOS / Samsung Tizen:** Blue › Companion settings, scroll to the bottom. Type the URL in the text field and pick
-**Save the webhook URL typed above**. Then type the key and pick **Save the Sender key typed above**. Turn on
-**Grok Bot diretto (senza PC)**. Spoken replies use the TV browser's `speechSynthesis` when the TV has it.
 
 The URL and key stay on the TV only. On Android they live in the launcher's own private preferences (app backup is
 off), and on webOS/Tizen in a separate local storage entry. Neither is in the synced config, the PC link or the logs.
@@ -218,8 +214,6 @@ to your Grok Bot routine over HTTPS, and the TV never sends your key anywhere el
 | Platform | Blue key | Mic / voice key |
 |---|---|---|
 | Android TV / Google TV | `KEYCODE_PROG_BLUE` opens the chat right away. Exception: if `"assistant": {"key": "blue"}` gives Blue to Ask, Blue opens Ask instead. Long-press Menu, then OK, also opens the chat. | The mic (`ACTION_ASSIST` / `KEYCODE_SEARCH`, `KEYCODE_VOICE_ASSIST`) opens the chat by voice when OmarchyTV holds the Assistant role and `"voiceKey": "companion"` is set (the default). With `"launcher"` it opens Walker voice search. Otherwise the key stays with Google Assistant. |
-| LG webOS | Blue (`keyCode 406`): a short press opens the chat, holding it for about 0.65 s opens the chat by voice. | The Magic Remote mic always belongs to the system, so I can't use it. Hold Blue instead. |
-| Samsung Tizen | `ColorF3Blue`: short press for chat, hold for voice (same as webOS). | Search/Voice/Mic keys are registered through `tizen.tvinputdevice` when the TV lets apps have them, and then they open the chat by voice. Otherwise hold Blue. |
 
 ### PC mode and Direct mode
 
@@ -229,7 +223,6 @@ to your Grok Bot routine over HTTPS, and the TV never sends your key anywhere el
 How the choice is made:
 
 - On Android, the Blue key or mic opens PC mode when a PC is linked. When no PC is linked and Direct mode is on, it opens Direct mode.
-- On webOS/Tizen, Direct mode is used when no PC is linked. It is also used as a fallback when the PC request fails, for example because the PC is off or unreachable.
 - Ask and the other agents (Claude/Codex/Hermes) never change.
 
 The optional Grok voice (xAI) is described below. It only affects how Direct mode replies are spoken.

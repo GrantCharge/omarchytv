@@ -254,7 +254,6 @@ final class TteSaver {
 
     /** Window to sample (the preview activity or the dream), set by the owner. */
     android.view.Window window;
-    private int blackChecks;
 
     /**
      * v2.10 "never black": the page can report drawn while nothing reaches the screen (GPU composition of the

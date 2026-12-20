@@ -77,10 +77,8 @@ final class FractalView extends GLSurfaceView {
     private volatile float dim = 1f;
     private float appliedScale = 1f;
     private int appliedW, appliedH;
-    private volatile Runnable onFail;
     private volatile SafetyListener onSafety;
     private volatile Runnable onFirstPresent;
-    private boolean homeWallpaper;
     /** Demo (or live-on-weak): 720p full shader, 18 fps, never the light bake. */
     private boolean beautyDemo;
     private boolean preferLight;
@@ -105,22 +103,12 @@ final class FractalView extends GLSurfaceView {
         setRenderMode(RENDERMODE_WHEN_DIRTY);
     }
 
-    /** Home wallpaper: 24 fps, start at the conservative buffer, never starve the UI. */
-    void prepareHome() {
-        homeWallpaper = true;
-        r.fpsCap = HOME_FPS;
-        r.level = pinnedQuality >= 0 ? pinnedQuality : firstLevel("", false, ramBytes, preferLight);
-        r.applyLowPolicy();
-        applyBuffer();
-    }
-
     /**
      * Full-screen Radiomarchy (the music app and its screensaver): the same 1080p cap, 720p floor
      * and present-cost watchdog as Home. Mali-T8xx and <= 2 GB start at the light (baked) level;
      * tight devices also start at 24 fps and only climb to 30 when there is headroom.
      */
     void prepareScene() {
-        homeWallpaper = false;
         beautyDemo = false;
         r.fpsCap = sceneFps("", ramBytes);
         r.level = pinnedQuality >= 0 ? pinnedQuality : firstLevel("", false, ramBytes, preferLight);
@@ -133,7 +121,6 @@ final class FractalView extends GLSurfaceView {
      * smooth time — not the crude light bake. Stalls step down high→medium→low, then the still slideshow.
      */
     void prepareDemo(boolean weakBeauty) {
-        homeWallpaper = false;
         beautyDemo = weakBeauty;
         if (weakBeauty) {
             preferLight = false;
@@ -233,23 +220,6 @@ final class FractalView extends GLSurfaceView {
         dim = d;
     }
 
-    /** If the shader or the EGL surface cannot be created, run this on the UI thread (Home wallpaper fallback). */
-    void setOnFail(Runnable r) {
-        onFail = r;
-    }
-
-    /** Live palette (four RGB triples). Called on the UI thread, throttled, for the adaptive Home theme. */
-    interface PaletteListener {
-        void onPalette(float[] pal, boolean frozen);
-    }
-
-    private volatile PaletteListener onPalette;
-    private long lastPaletteEmit;
-
-    void setOnPalette(PaletteListener l) {
-        onPalette = l;
-    }
-
     static final int MAX_BUFFER_H = 1080, FLOOR_BUFFER_H = 720, HOME_FPS = 24, SAVER_FPS = 30;
     /** Demo on a weak TV: 720p full shader (not the light bake), 15–20 fps, linear upscale. */
     static final int BEAUTY_FPS = 18, BEAUTY_MIN_FPS = 15, BEAUTY_LEVEL = 1;
@@ -260,7 +230,7 @@ final class FractalView extends GLSurfaceView {
      *  (Sony fix6: 0.15 fps never reached 8 frames, so grace never ended). */
     static final int GRACE_FRAMES = 8;
     static final long GRACE_MS = 5000L, GRACE_MAX_MS = 8000L;
-    static final long STALL_MS = 500L, STALL_NS = 500_000_000L, STALL_WINDOW_MS = 20_000L;
+    static final long STALL_NS = 500_000_000L, STALL_WINDOW_MS = 20_000L;
     static final long FATAL_STALL_MS = 2000L, SLOW_PRESENT_MS = 1000L, SLOW_PRESENT_NS = 1_000_000_000L;
     static final int STALLS_TO_KILL = 3, SLOW_PRESENTS_TO_KILL = 3, STALL_DEGRADE = 1, STALL_KILL = 2;
     /** Home wallpaper at the full-shader floor: 12 fps, shader drawn into a smaller FBO and linearly upscaled to 720p. */
@@ -545,11 +515,6 @@ final class FractalView extends GLSurfaceView {
     }
 
 
-    private void failed() {
-        Runnable r = onFail;
-        if (r != null) ui.post(r);
-    }
-
     private void applyBuffer() {
         if (Looper.myLooper() != Looper.getMainLooper()) {
             ui.post(this::applyBuffer);
@@ -712,12 +677,6 @@ final class FractalView extends GLSurfaceView {
         Choreographer.getInstance().removeFrameCallback(pump);
     }
 
-    @Override
-    public void onWindowFocusChanged(boolean hasFocus) {
-        super.onWindowFocusChanged(hasFocus);
-        if (hasFocus && homeWallpaper) markGraceStart();
-    }
-
     private void tripSafety(String why) {
         if (safetyTripped) return;
         safetyTripped = true;
@@ -733,23 +692,7 @@ final class FractalView extends GLSurfaceView {
             android.util.Log.w("Radiomarchy", "wallpaper off for this session: " + why);
             SafetyListener safety = onSafety;
             if (safety != null) safety.onSafety(why);
-            else {
-                Runnable f = onFail;
-                if (f != null) f.run();
-            }
         });
-    }
-
-    private void emitPalette(boolean frozen) {
-        PaletteListener l = onPalette;
-        if (l == null) return;
-        long now = android.os.SystemClock.elapsedRealtime();
-        if (!frozen && now - lastPaletteEmit < 200) return;
-        lastPaletteEmit = now;
-        final float[] copy = new float[12];
-        System.arraycopy(r.pal, 0, copy, 0, 12);
-        final boolean fr = frozen;
-        ui.post(() -> l.onPalette(copy, fr));
     }
 
     // ---- random palettes and geometry ----------------------------------------------------------------
@@ -879,7 +822,7 @@ final class FractalView extends GLSurfaceView {
             gpu = String.valueOf(GLES20.glGetString(GLES20.GL_RENDERER));
             rememberGpu(getContext(), gpu);
             level = pinnedQuality >= 0 ? pinnedQuality : firstLevel(gpu, lowp, ramBytes, preferLight);
-            fpsCap = homeWallpaper ? HOME_FPS : sceneFps(gpu, ramBytes);
+            fpsCap = sceneFps(gpu, ramBytes);
             dropFbo();
             dropBake();
             bakeDirty = true;
@@ -887,7 +830,7 @@ final class FractalView extends GLSurfaceView {
             if (lowp && cur < 2) cur = 2;
             progs.clear();   // a new GL context: the old programs are gone
             prog = link(VERT, header(lowp, 0, 500) + FRAG);
-            if (prog == 0) { failed(); return; }
+            if (prog == 0) return;
             uberProg = prog;
             aPos = GLES20.glGetAttribLocation(prog, "aPos");
             uRes = loc("uRes");
@@ -995,7 +938,6 @@ final class FractalView extends GLSurfaceView {
             }
             pickScene(now, music);
             if (!freezePalette) updatePalette(now);
-            emitPalette(freezePalette);
             cycle += dt * (0.03f + 0.22f * f.level + 0.25f * f.high) + pulse * dt * 0.6f;
             // the Mandelbrot dive: in by e^-t, faster with the bass and on beats; then a new random edge point
             zoomKick *= (float) Math.exp(-dt * 3);
@@ -1237,7 +1179,7 @@ final class FractalView extends GLSurfaceView {
                 slowWindows = 0;
                 if (goodSince == 0) goodSince = now;
                 if (now - goodSince > 20000) {
-                    int want = homeWallpaper ? HOME_FPS : sceneFps(gpu, ramBytes);
+                    int want = sceneFps(gpu, ramBytes);
                     if (isLight(level)) {
                         goodSince = now;   // stay on light: climbing back to the full shader stutters on Mali-T8xx
                     } else if (cheapScale > 1) {
@@ -1257,7 +1199,7 @@ final class FractalView extends GLSurfaceView {
 
         private void applyLowPolicy() {
             capFps = true;
-            int base = homeWallpaper ? HOME_FPS : sceneFps(gpu, ramBytes);
+            int base = sceneFps(gpu, ramBytes);
             if (beautyDemo) {
                 freezePalette = false;
                 cheapScale = 1;
@@ -1536,7 +1478,7 @@ final class FractalView extends GLSurfaceView {
     /**
      * One fragment shader, five scenes; uScene2 + uMix cross-fade two of them; uP[s] holds scene s's random geometry;
      * uAA 2 = 2x2 supersampling. v2.21: compiled per scene (ONLY + S<n>, see header()) so a GPU only runs the code
-     * of what is on screen, and MAXIT caps the loops at 320 unless ultra is chosen by hand. Shared word for word with the webOS / Tizen app (webos/app/fractals.js).
+     * of what is on screen, and MAXIT caps the loops at 320 unless ultra is chosen by hand. Shared word for word with the webOS / Tizen app (upstream webos/app/fractals.js).
      */
     static final String FRAG = ""
             + "#ifndef MAXIT\n"

@@ -1313,12 +1313,6 @@ final class LauncherConfig {
         j.put("random_wallpaper", false);
     }
 
-    static float sizeFraction(String size) {
-        if ("small".equals(size)) return 0.45f;
-        if ("medium".equals(size)) return 0.56f;
-        return 0.68f;
-    }
-
     private static float clamp(float v, float lo, float hi) {
         return Math.max(lo, Math.min(hi, v));
     }
@@ -1511,17 +1505,37 @@ final class LauncherConfig {
         JSONObject j = readJson(app);
         if (!j.has("version")) j.put("version", 1);
         edit.apply(j);
-        File f = file(app);
-        File tmp = new File(f.getParentFile(), FILE_NAME + ".tmp");
+        if (writeIfChanged(file(app), j.toString(2).getBytes(StandardCharsets.UTF_8))) cached = null;
+    }
+
+    /**
+     * Replaces {@code f} with {@code bytes} (temp file, sync, rename). When the file already holds exactly these
+     * bytes nothing is written: the sync is slow on TV storage, and Home runs its migrations on every open.
+     * Returns whether the file was written.
+     */
+    static boolean writeIfChanged(File f, byte[] bytes) throws java.io.IOException {
+        if (holds(f, bytes)) return false;
+        File tmp = new File(f.getParentFile(), f.getName() + ".tmp");
         try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
-            out.write(j.toString(2).getBytes(StandardCharsets.UTF_8));
+            out.write(bytes);
             out.getFD().sync();
         }
         if (!tmp.renameTo(f)) {
             f.delete();
             if (!tmp.renameTo(f)) throw new java.io.IOException("cannot write " + f);
         }
-        cached = null;
+        return true;
+    }
+
+    private static boolean holds(File f, byte[] bytes) {
+        if (!f.isFile() || f.length() != bytes.length) return false;
+        byte[] now = new byte[bytes.length];
+        try (java.io.DataInputStream in = new java.io.DataInputStream(new FileInputStream(f))) {
+            in.readFully(now);
+            return in.read() < 0 && java.util.Arrays.equals(now, bytes);
+        } catch (java.io.IOException e) {
+            return false;
+        }
     }
 
     static synchronized LauncherConfig update(Context c, Edit edit) {
@@ -1530,19 +1544,10 @@ final class LauncherConfig {
         try {
             if (!j.has("version")) j.put("version", 1);
             edit.apply(j);
-            File f = file(app);
-            File tmp = new File(f.getParentFile(), FILE_NAME + ".tmp");
-            try (java.io.FileOutputStream out = new java.io.FileOutputStream(tmp)) {
-                out.write(j.toString(2).getBytes(StandardCharsets.UTF_8));
-                out.getFD().sync();
-            }
-            if (!tmp.renameTo(f)) {
-                f.delete();
-                tmp.renameTo(f);
-            }
+            if (writeIfChanged(file(app), j.toString(2).getBytes(StandardCharsets.UTF_8))) cached = null;
         } catch (Exception ignored) {
+            cached = null;
         }
-        cached = null;
         return get(app);
     }
 

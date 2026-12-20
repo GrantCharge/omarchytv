@@ -18,7 +18,7 @@ import sys
 import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
-VENDOR = ROOT / "webos/app/vendor/grokbot/grokbot-avatar.js"
+VENDOR = ROOT / "launcher/tools/vendor/grokbot-avatar.js"
 JAVA = ROOT / "launcher/app/src/main/java/com/omarchytv/home"
 GEN = ROOT / "launcher/tools/gen-grokbot-avatar.py"
 

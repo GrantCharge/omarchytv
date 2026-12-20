@@ -9,7 +9,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * The Grok Bot companion's local commands, the same rules as webos/app/companion.js: "open Netflix",
+ * The Grok Bot companion's local commands, the same rules as upstream webos/app/companion.js: "open Netflix",
  * "apri YouTube", "starte Spotify" are matched against the installed apps before anything goes to an agent,
  * and http(s) links in a reply are offered as buttons (YouTube ones play in the YouTube app).
  * Plain Java, no Android types.

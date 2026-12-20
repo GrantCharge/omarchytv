@@ -1116,7 +1116,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, T
         heroName.setAlpha(0f);
         ambient.setAlpha(0f);
         // Read these before reload(): rebinding can move focus to the first tile and overwrite them.
-        final String returnKey = lastFocusedKey;
         final int returnSlot = lastFocused;
         reloadApps();
         applyTv();
@@ -3957,7 +3956,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, T
     private AsciiMenu.Page widgetsPage() {
         LauncherConfig cfg = LauncherConfig.get(this);
         AsciiMenu.Page p = new AsciiMenu.Page(str(R.string.set_widgets));
-        String lPanes = str(R.string.set_pc_panes), lOver = str(R.string.set_pane_overflow), lSc = str(R.string.set_pc_shortcuts),
+        String lSc = str(R.string.set_pc_shortcuts),
                 lOff = str(R.string.ai_offline_row);
         // v2.10: each home widget can be switched off ("No" really hides it); the clock widget is gone (bar only).
         String[][] hw = {{"term", str(R.string.v210_w_term)}, {"weather", str(R.string.v210_w_weather)}, {"pc", str(R.string.v210_w_pc)},
@@ -4493,10 +4492,6 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, T
         if ("cinemarchy".equals(l)) return "CINEMARCHY";
         if ("radiomarchy".equals(l)) return str(R.string.radio_saver);
         return str("omarchy".equals(l) ? R.string.logo_omarchy : "original".equals(l) ? R.string.logo_original : R.string.logo_omarchy_tv);
-    }
-
-    private String accentLabel(String a) {
-        return str("omarchy".equals(a) ? R.string.accent_omarchy : "green".equals(a) ? R.string.accent_green : R.string.accent_tokyo);
     }
 
     /** About & licences: version, then the bundled NOTICE (third-party components, Omarchy attribution). */

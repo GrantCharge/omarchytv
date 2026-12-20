@@ -1,6 +1,6 @@
 /* OmarchyTV v2.14 Living screensaver: weather, GitHub, the PC's notifications and X told in ASCII boxes,
  * Omarchy terminal style, next to the screensaver art. One file for LG webOS / Samsung Tizen (app page) and
- * Android TV (saver WebView, a copy in launcher assets/saver, kept identical by webos/tests/living.test.js).
+ * Android TV (saver WebView, a copy in launcher assets/saver, kept identical by upstream webos/tests/living.test.js).
  * Data: {weather:{t, unit, code, desc, min, max, place}, github:[{repo, what, who, text, at}],
  *        notes:[{app, title, body, at}], x:[{kind, user, text, at}], xMode, xError}. ES5. */
 (function (root) {

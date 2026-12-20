@@ -25,7 +25,7 @@ import java.io.InputStream;
 
 /**
  * v2.14 OmarchyTV Arcade on Android TV: the same games as LG/Samsung (assets/games, identical copies of
- * webos/app/games) in a full-screen WebView, inside the Retro CRT set when that plugin is on. Only assets/games/,
+ * upstream webos/app/games) in a full-screen WebView, inside the Retro CRT set when that plugin is on. Only assets/games/,
  * the themes and the font load; no network. The remote's D-pad, OK and Back go straight to the game as key names
  * (a Bluetooth gamepad's D-pad and A button too), so nothing scrolls the page and nothing leaves the launcher.
  * Records stay in the WebView's local storage. RICE WARS may re-theme the Omarchy PC ("arcadePcTheme", off by

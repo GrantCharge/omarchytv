@@ -37,7 +37,7 @@ final class CompanionOverlay extends LinearLayout {
             long t = System.currentTimeMillis() - t0;
             boolean asleep = "sleep".equals(mark.pose());
             mark.setTranslationY(asleep ? 0f : CompanionPlacement.bob(t) * density);
-            // Slow burn-in drift: a few dp on a 10 minute loop (same curve as webos/app/companion.js drift()).
+            // Slow burn-in drift: a few dp on a 10 minute loop (same curve as upstream webos/app/companion.js drift()).
             double d = t / 600000.0 * Math.PI * 2;
             setTranslationX((float) (Math.sin(d) * 14 * density / 2));
             setTranslationY((float) (Math.sin(d * 2 + 1) * 8 * density / 2));
@@ -192,8 +192,4 @@ final class CompanionOverlay extends LinearLayout {
         return Math.round(v * density);
     }
 
-    @SuppressWarnings("unused")
-    private static boolean isVisible(View v) {
-        return v.getVisibility() == VISIBLE;
-    }
 }

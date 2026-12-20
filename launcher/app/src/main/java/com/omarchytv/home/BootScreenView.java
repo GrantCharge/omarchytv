@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * v2.14 boot screen: plays {@link BootScript} over Home (CRT power-on, BIOS POST with the OTV badge, systemd
  * spinner → [ OK ] lines, the prompt types {@code omarchy-tv} and the OMARCHY TV wordmark draws itself), then
- * fades out. About 7 s, any key skips, keys never reach Home. LG webOS / Samsung Tizen: webos/app/boot.js.
+ * fades out. About 7 s, any key skips, keys never reach Home. LG webOS / Samsung Tizen: upstream webos/app/boot.js.
  *
  * omarchytv.json:
  * <ul>

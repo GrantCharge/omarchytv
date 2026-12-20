@@ -115,11 +115,6 @@ public final class AppTokens {
         return -1;
     }
 
-    /** v2.22: change an app's highest notification level. False for an unknown id or level. */
-    public synchronized boolean setMaxLevel(String id, String level) {
-        return setLevels(id, null, level);
-    }
-
     /**
      * v2.22: an app's floor (min) and/or ceiling (max); null keeps one. False for an unknown id, a bad level, or a
      * floor above the ceiling.

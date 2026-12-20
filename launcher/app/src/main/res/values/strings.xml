@@ -8,7 +8,6 @@
     <string name="inputs">Inputs</string>
     <string name="wifi">Wi-Fi</string>
     <string name="settings">Settings</string>
-    <string name="choose_input">Inputs</string>
     <string name="connected">Connected</string>
     <string name="standby">Standby</string>
     <string name="not_connected">No device</string>
@@ -25,27 +24,17 @@
     <string name="menu_launcher">Launcher settings</string>
     <string name="menu_wallpaper">Wallpaper</string>
     <string name="menu_reorder">Reorder apps</string>
-    <string name="menu_app_info">App info: %1$s</string>
     <string name="menu_screensaver">Screensaver</string>
     <string name="menu_about">About &amp; licences</string>
-    <string name="menu_back">‹ back</string>
     <string name="set_language">Language</string>
     <string name="lang_auto">Auto (TV)</string>
     <string name="set_logo">Logo</string>
     <string name="logo_original">original</string>
     <string name="set_accent">Theme</string>
-    <string name="accent_tokyo">Tokyo Night</string>
-    <string name="accent_omarchy">Omarchy default</string>
-    <string name="accent_green">green</string>
-    <string name="set_pane_clock">Pane: clock</string>
-    <string name="set_pane_sysinfo">Pane: system info</string>
-    <string name="set_pane_weather">Pane: weather</string>
     <string name="on">on</string>
     <string name="off">off</string>
     <string name="set_reset_order">Reset app order</string>
     <string name="order_reset">App order reset</string>
-    <string name="wp_liftoff">Omarchy · liftoff</string>
-    <string name="wp_road">Omarchy · winding road</string>
     <string name="wp_procedural">procedural (no image)</string>
     <string name="ss_preview">Preview</string>
     <string name="ss_system">System screensaver settings</string>
@@ -63,11 +52,9 @@
     <string name="sys_host">host</string>
     <string name="sys_uptime">uptime</string>
     <string name="sys_memory">memory</string>
-    <string name="sys_storage">storage</string>
     <string name="sys_display">display</string>
     <string name="uptime_fmt">%1$dh %2$dm</string>
     <string name="mib_fmt">%1$d / %2$d MiB</string>
-    <string name="gib_fmt">%1$.1f / %2$.1f GiB free</string>
     <string name="weather_unset">set weather lat/lon in omarchytv.json</string>
     <string name="weather_loading">loading…</string>
     <string name="weather_offline">offline</string>
@@ -82,7 +69,6 @@
     <string name="wx_storm">thunderstorm</string>
     <string name="weather_minmax">%1$d° / %2$d°</string>
     <string name="weather_wind">wind %1$d km/h</string>
-    <string name="menu_hint">Menu</string>
     <string name="lang_en" translatable="false">English</string>
     <string name="lang_it" translatable="false">Italiano</string>
     <string name="lang_de" translatable="false">Deutsch</string>
@@ -144,14 +130,9 @@
     <string name="link_tv_ip">TV address</string>
     <string name="link_code">Pairing code</string>
     <string name="link_status">Status</string>
-    <string name="link_paired">paired</string>
     <string name="link_waiting">waiting for Omarchy Linux</string>
-    <string name="link_pc">Omarchy Linux</string>
     <string name="link_new_code">New code</string>
-    <string name="link_forget">Forget Omarchy Linux</string>
-    <string name="link_coming">Omarchy Link for Omarchy Linux: coming soon</string>
     <string name="pane_ai">ai credits</string>
-    <string name="set_pane_ai">Pane: AI credits</string>
     <string name="ai_empty">connect Omarchy Linux to show AI credits</string>
     <string name="native_unavailable">unavailable</string>
     <string name="widget_resize">Resize</string>
@@ -237,9 +218,7 @@
     <string name="voice_key_launcher">> search</string>
     <string name="voice_key_companion">Grok Bot companion</string>
     <string name="ask_key">> ask key</string>
-    <string name="ask_need_link">connect Omarchy Linux first (logo menu → Connect Omarchy Linux). Answers come from your PC; the TV holds no API keys.</string>
     <string name="ask_need_link_short">connect Omarchy Linux first</string>
-    <string name="ask_hint">OK = speak   ← = type   BACK = exit</string>
     <string name="ask_prompt">Ask anything</string>
     <string name="ask_you">you</string>
     <string name="ask_sys">sys</string>
@@ -317,11 +296,7 @@
     <string name="link_offline">not connected</string>
     <string name="sc_prompt" translatable="false">&gt; Omarchy</string>
     <string name="set_widgets">Omarchy widgets</string>
-    <string name="set_pc_panes">PC panes</string>
     <string name="set_pc_shortcuts">Shortcuts row (> omarchy)</string>
-    <string name="set_pane_overflow">Too many panes</string>
-    <string name="overflow_row2">second row</string>
-    <string name="overflow_skip">skip</string>
     <string name="widgets_none">connect Omarchy Linux for panes and shortcuts</string>
     <string name="sc_sent">sent to Omarchy Linux</string>
     <string name="set_wallpaper_dim">Wallpaper dimming</string>
@@ -345,7 +320,6 @@
     <string name="set_prompt_host">Host name</string>
     <!-- v2.8 agent monitor (PROTOCOL.md §6 Agents) -->
     <string name="pane_agents">agents</string>
-    <string name="set_pane_agents">Agents pane</string>
     <string name="link_connected_word">connected</string>
     <string name="agent_needs_input">needs input</string>
     <string name="agent_answer_on_pc">Answer on your PC</string>
@@ -392,8 +366,6 @@
     <string name="originale_omarchy">OmarchyTV is the home screen again</string>
     <string name="originale_reverted">Home did not switch: the stock home was kept</string>
     <string name="originale_no_adb">Needs Network debugging on (Developer options). Opening the home picker; or run tools/restore.sh from the PC</string>
-    <string name="v29_hints">OK open · ▲ bar · search key: Walker</string>
-    <string name="v29_hints_long">OK open · ▲ bar · hold OK: Walker</string>
     <string name="v29_net">net</string>
     <string name="v29_weather">weather</string>
     <string name="v29_system">system</string>
@@ -623,54 +595,29 @@
     <string name="radar_crashed">The radar stopped working</string>
     <string name="radar_hint">Planes around you, live</string>
     <string name="share_qr">OmarchyTV QR code</string>
-    <string name="cine_sources">sources</string>
-    <string name="cine_library">library</string>
-    <string name="cine_details">details</string>
     <string name="cine_src_dhh">\@dhh37 · Omarchy</string>
     <string name="cine_src_stream">Streaming apps</string>
     <string name="cine_src_live">TV &amp; inputs</string>
     <string name="cine_src_iptv">IPTV playlists</string>
     <string name="cine_src_demo">Open movies</string>
     <string name="cine_src_queue">Up next</string>
-    <string name="cine_src_tools">Player &amp; tools</string>
-    <string name="cine_keys">▲▼ move · ◀▶ panes · OK play · red: up next · green: ★ · yellow: group · blue: 🎲 · 1-8 sources · Back</string>
-    <string name="cine_refresh">OK refreshes the channel feed</string>
     <string name="cine_loading">loading…</string>
-    <string name="cine_new">NEW</string>
     <string name="cine_none">No apps found on this TV</string>
     <string name="cine_add_playlist">+ Add an M3U playlist (URL)</string>
-    <string name="cine_playlist_hint">only streams you have the right to watch</string>
-    <string name="cine_remove_hint">red removes it</string>
     <string name="cine_group">Group: %s</string>
-    <string name="cine_group_hint">OK or yellow: next group (all, ★, …)</string>
     <string name="cine_live">LIVE</string>
     <string name="cine_demo_note">Blender open movie · CC BY · demo stream</string>
     <string name="cine_test_clip_note">Made for OmarchyTV · inside the app · plays offline</string>
     <string name="cine_queue_empty">Up next is empty: press red on any video</string>
     <string name="cine_queue_clear">Clear Up next</string>
-    <string name="cine_embed">Play @dhh37 inside Cinemarchy</string>
-    <string name="cine_saver_test">Preview the pause screensaver</string>
-    <string name="cine_add_link">+ Add a video link to Up next</string>
-    <string name="cine_bad_url">That isn\'t an http(s) link</string>
     <string name="cine_queued">Added to Up next</string>
     <string name="cine_resume">Resumes at %s</string>
     <string name="cine_play">play</string>
-    <string name="cine_fav_hint">green: ★ favourite</string>
     <string name="cine_queue_hint">red: add to Up next</string>
-    <string name="cine_reload">reload</string>
-    <string name="cine_open">open</string>
-    <string name="cine_back">Back cancels</string>
-    <string name="cine_no_play">This stream can\'t be played on this TV</string>
-    <string name="cine_player_keys">OK pause · ◀▶ 10 s · ▲▼ prev/next · blue: VHS/ASCII · yellow: sleep · Back stop</string>
     <string name="cine_fav_added">★ Added to favourites</string>
     <string name="cine_fav_removed">Removed from favourites</string>
     <string name="cine_ascii_blocked">This stream doesn\'t allow ASCII mode</string>
-    <string name="cine_sleep">Sleep in %s</string>
-    <string name="cine_sleep_off">Sleep timer off</string>
-    <string name="cine_sleep_done">Sleep timer: stopped</string>
     <string name="cine_mode_normal">Normal picture</string>
-    <string name="cine_roulette">Surprise channel</string>
-    <string name="cine_roulette_hint">a random channel from your playlists</string>
     <string name="cine_src_pc">Omarchy PC</string>
     <string name="cine_pc_folders">Browse the PC\'s folders</string>
     <string name="cine_pc_opening">Opening from the PC…</string>

@@ -10,7 +10,7 @@ import java.io.File;
 import java.nio.file.Files;
 import java.util.Collections;
 
-/** GrokBot Office: the same rules as webos/tests/office.test.js. */
+/** GrokBot Office: the same rules as upstream webos/tests/office.test.js. */
 public class OfficeTest {
     @Test
     public void botsAndUsageComeOnlyFromThePushedJson() {

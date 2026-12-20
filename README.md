@@ -1,6 +1,6 @@
 # OmarchyTV
 
-**An Omarchy-style home screen for Android TV, LG webOS and Samsung Tizen: Omarchy Pulse as the screensaver (the real sky over you, live), an arcade where your phone is the gamepad, a native Omarchy TUI Grok Bot assistant, 32 MIT themes with TV wallpapers, a desktop link to your Omarchy PC / Mac, a native MCP server, and an Android smartphone wireless installer.**
+**An Omarchy-style home screen for Android TV: Omarchy Pulse as the screensaver (the real sky over you, live), an arcade where your phone is the gamepad, a native Omarchy TUI Grok Bot assistant, 32 MIT themes with TV wallpapers, a desktop link to your Omarchy PC / Mac, and a native MCP server.**
 
 Created by **[Marco Porro](https://www.marcoporro.it)** ([x.com/MarcoPorro](https://x.com/MarcoPorro) · [www.marcoporro.it](https://www.marcoporro.it))
 
@@ -16,7 +16,7 @@ Official Synchronized Repositories: **[GitHub (`github.com/piermark/omarchytv`)]
 > - **AirPods**: one-press AirPods Pro connect on the home bar, with the AirPods' real name as the label.
 > - **Cloud dev build**: the [Dev APK](.github/workflows/dev-apk.yml) workflow builds the dev copy (`com.omarchytv.home.dev`) on GitHub Actions, signed with a fixed debug key, so it installs over itself without an uninstall. Run it from the Actions tab, download the `omarchytv-dev-apk` artifact, and install it with `adb install -r`.
 
-Published: **10 December 2026 (latest release: 2.24.0 — Android TV launcher, LG webOS, Samsung Tizen, the Omarchy Link plugin and `omarchy-tv`; Hisense VIDAA experimental)** (`versionCode 35`) · Mobile Companion **2.13.0-beta** · Cinemarchy **0.1.0-alpha** · License **MIT**
+Published: **10 December 2026 (latest release: 2.24.0 — Android TV launcher, the Omarchy Link plugin and `omarchy-tv`)** (`versionCode 35`) · Cinemarchy **0.1.0-alpha** · License **MIT**
 
 [![OmarchyTV 2.21: your TV, wired into your AI agents. Click to watch the 68-second video](docs/media/omarchytv-2.21.png)](docs/media/omarchytv-2.21.mp4)
 
@@ -25,17 +25,11 @@ https://github.com/user-attachments/assets/13760cd7-a92b-41d0-9f0f-252ed7c78f7c
 *OmarchyTV 2.21 in 68 seconds: click the picture for the video (MP4, 6 MB, with music; also on the [v2.21.0 release](https://github.com/piermark/omarchytv/releases/tag/v2.21.0)). Your AI agent asks the TV and you answer with the remote, builds and agent pages on the big screen, one theme for everything, MCP built in, lighter on 2 GB TVs. The 2.15 video (Pulse and the arcade) is [here](docs/media/omarchytv-2.15.mp4). Everything new in this release is in [What's New in 2.21.0](#whats-new-in-2210-versioncode-30), and earlier in [What's New in 2.20.0](#whats-new-in-2200-versioncode-29), [What's New in 2.15.1](#whats-new-in-2151-versioncode-28) and [What's New in 2.15.0](#whats-new-in-2150-versioncode-27).*
 
 > [!WARNING]
-> **Beta software.** Tested on Sony BRAVIA (Android 9), Google TV Streamer (Android 14), Sharp AQUOS, Noblex/Hisense (Android 11), LG webOS and the Android TV emulator. Some features may be missing on some TVs. It never roots or uninstalls anything, and you can always switch back to your stock home screen (see [INSTALL](launcher/docs/INSTALL.md)).
+> **Beta software.** Tested on Sony BRAVIA (Android 9), Google TV Streamer (Android 14), Sharp AQUOS, Noblex/Hisense (Android 11) and the Android TV emulator. Some features may be missing on some TVs. It never roots or uninstalls anything, and you can always switch back to your stock home screen (see [INSTALL](launcher/docs/INSTALL.md)).
 
 ![OmarchyTV 2.13.8 home on a Sony BRAVIA: Tokyo Roadster theme, Grok Bot companion, SpaceX TV pill, app row](docs/screenshots/home-sony-bravia.png)
 
 *OmarchyTV 2.13.8 on my Sony BRAVIA: Tom Ballard's ([@tcballard](https://x.com/tcballard)) Tokyo Roadster theme and wallpaper (MIT, see [Credits](#credits-and-third-party-software)), Grok Bot companion and the SpaceX TV plugin by Simon Loffler ([@sighmon](https://x.com/sighmon)).*
-
-**Animated wallpapers come alive when you open the launcher or press Home** (artwork and animations by [Erik Johansson](https://github.com/erikrjohansson), MIT). Click a frame to play the clip:
-
-| Eyes Wide (Last Horizon) | Cumulus: Airship | Cumulus: Lighthouse |
-|---|---|---|
-| [![OmarchyTV home with the animated Eyes Wide wallpaper](docs/media/webos-home-eyes-wide-video.jpg)](https://github.com/piermark/omarchytv/raw/main/docs/media/webos-home-eyes-wide.mp4) | [![OmarchyTV home with the animated Cumulus airship](docs/media/webos-home-cumulus-airship-video.jpg)](https://github.com/piermark/omarchytv/raw/main/docs/media/webos-home-cumulus-airship.mp4) | [![OmarchyTV home with the animated Cumulus lighthouse](docs/media/webos-home-cumulus-lighthouse-video.jpg)](https://github.com/piermark/omarchytv/raw/main/docs/media/webos-home-cumulus-lighthouse.mp4) |
 
 | Workspace 2 · TV | Workspace 4 · PC | Workspace 5 |
 |---|---|---|
@@ -51,15 +45,11 @@ OmarchyTV; see [Trademarks](#trademarks).*
 
 ## Release Downloads & Checksums (`v2.24.0`)
 
-I sign every Android APK with the OmarchyTV release certificate (`SHA-256: 90aa68d9f45e623eadfd349ab1eb66042356f95ff6347a4568c3f3a78f8ea33d`), so `adb install -r` upgrades over `2.23.2` and earlier and keeps your settings. Everything is at 2.24.0 except the phone companion. The Hisense VIDAA package is experimental: your PC serves it to the TV's browser, see [vidaa/README.md](vidaa/README.md). The checksums of the files of a release are also in `SHA256SUMS` on it.
+I sign every Android APK with the OmarchyTV release certificate (`SHA-256: 90aa68d9f45e623eadfd349ab1eb66042356f95ff6347a4568c3f3a78f8ea33d`), so `adb install -r` upgrades over `2.23.2` and earlier and keeps your settings. Everything is at 2.24.0. The checksums of the files of a release are also in `SHA256SUMS` on it.
 
 | Artifact | Download | Platform | Version | Size | SHA-256 |
 |---|---|---|---|---|---|
 | **`omarchytv-release-2.24.0.apk`** | **[GitHub](https://github.com/piermark/omarchytv/releases/download/v2.24.0/omarchytv-release-2.24.0.apk)** · **[GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.24.0)** | Android TV / Google TV / Fire OS (`com.omarchytv.home`, `minSdk 24`, `targetSdk 34`) | `2.24.0` (`versionCode 35`) | `14.6 MB` | `bdca1df32d966a76121ab06b4fffd24298a915709f7648719a7a945bf28238b4` |
-| **`omarchytv-webos-2.24.0-testing.ipk`** | **[GitHub](https://github.com/piermark/omarchytv/releases/download/v2.24.0/omarchytv-webos-2.24.0-testing.ipk)** · **[GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.24.0)** | LG webOS TV (`com.omarchytv.home`, experimental) | `2.24.0` | `11.9 MB` | `ad8a075b707b6d15e067586c51273a736168c37d5a977255bcc7d427d04b24e5` |
-| **`OmarchyTV-tizen-2.24.0-unsigned.wgt`** | **[GitHub](https://github.com/piermark/omarchytv/releases/download/v2.24.0/OmarchyTV-tizen-2.24.0-unsigned.wgt)** · **[GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.24.0)** | Samsung Tizen TV (unsigned testing build, sign it with your own Samsung certificate in Tizen Studio; see [INSTALL-TIZEN.md](tizen/INSTALL-TIZEN.md)) | `2.24.0` | `12.1 MB` | `0afcc527ef9aceadd3c4b5368b2c885a3754cc361ed2b94d70d915d09fe1be93` |
-| **`omarchytv-vidaa-2.24.0.tar.gz`** | **[GitHub](https://github.com/piermark/omarchytv/releases/download/v2.24.0/omarchytv-vidaa-2.24.0.tar.gz)** · **[GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.24.0)** | Hisense VIDAA (experimental, served by your PC to the TV's browser: `omarchy-tv webos-serve --tv-app`; see [vidaa/README.md](vidaa/README.md)) | `2.24.0` | `12.0 MB` | `a997b05a1c6fb900d3ab5a48cd2a155bc3401c53576042b650a55f7b42b98aa4` |
-| **`omarchytv-mobile-2.13.0-beta.apk`** | **[GitHub](https://github.com/piermark/omarchytv/releases/download/v2.13.0-beta/omarchytv-mobile-2.13.0-beta.apk)** · **[GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.13.0-beta)** | Android phone installer & companion (`com.omarchytv.mobile`, `minSdk 26`) | `2.13.0-beta` (`versionCode 21300`) | `177 KB` | `e45a5c0f7ccd662279d34e80ffbf4e9581061603012e8814e5941e8909b67f79` |
 | **`omarchy-tv-pc-plugin-2.24.0.tar.gz`** | **[GitHub](https://github.com/piermark/omarchytv/releases/download/v2.24.0/omarchy-tv-pc-plugin-2.24.0.tar.gz)** · **[GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.24.0)** | Omarchy Linux / macOS (`omarchy-tv` + `omarchy-link`) | `2.24.0` | `2.6 MB` | `f259ccdf2b2240fc403fe182f46d5a2de74682f3ad78d799bc8defe1fc7cf91e` |
 | **`omarchy-tv-2.24.0.tar.gz`** | **[GitHub](https://github.com/piermark/omarchytv/releases/download/v2.24.0/omarchy-tv-2.24.0.tar.gz)** · **[GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.24.0)** | PC plugin `omarchy-tv` only | `2.24.0` | `144 KB` | `cabc6fc7bcccecc92884995bfc310df57885ec141319ad43f97980968c5c9d75` |
 | **`omarchy-link-2.24.0.tar.gz`** | **[GitHub](https://github.com/piermark/omarchytv/releases/download/v2.24.0/omarchy-link-2.24.0.tar.gz)** · **[GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.24.0)** | PC plugin `omarchy-link` only | `2.24.0` | `2.5 MB` | `6fe178dfb51c4462a2b56ef04474ab19d92b9aa30e74170926464ae0ed7a66c6` |
@@ -70,7 +60,7 @@ All releases are on **[GitHub Releases](https://github.com/piermark/omarchytv/re
 
 ## See it in action (`2.13.0-beta`)
 
-![Omarchy Aquarium: my homage to Future Crew's Second Reality, running on the webOS build](docs/media/aquarium-homage.gif)
+![Omarchy Aquarium: my homage to Future Crew's Second Reality](docs/media/aquarium-homage.gif)
 
 *The new default screensaver, my Aquarium homage to Future Crew's* Second Reality *(all code, art and audio are mine).*
 
@@ -81,14 +71,8 @@ All releases are on **[GitHub Releases](https://github.com/piermark/omarchytv/re
 | Android TV · Home | Android TV · Cinemarchy 0.1.0-alpha | Android TV · Agent Desktop companion |
 |---|---|---|
 | ![Android TV home](docs/media/android-home.jpg) | ![Cinemarchy on Android TV](docs/media/android-cinemarchy.jpg) | ![Companion chat on Android TV](docs/media/android-companion-chat.jpg) |
-| **LG webOS · Home** | **LG webOS · Cinemarchy** | **LG webOS · Plugins** |
-| ![webOS home](docs/media/webos-home.jpg) | ![Cinemarchy on webOS](docs/media/webos-cinemarchy.jpg) | ![Plugins on webOS](docs/media/webos-plugins.jpg) |
-| **Aquarium (homage, default)** | **Aquarium Classic** | **Samsung Tizen · Companion** |
-| ![Aquarium homage](docs/media/webos-aquarium-homage.jpg) | ![Aquarium Classic](docs/media/webos-aquarium-classic.jpg) | ![Companion on Tizen](docs/media/tizen-companion-chat.jpg) |
-| **OmarchyTV Arcade** | **OmaFire as a wallpaper** | **Live screensaver** |
-| ![OmarchyTV Arcade game select](docs/media/webos-arcade.jpg) | ![OmaFire campfire wallpaper](docs/media/webos-omafire.jpg) | ![Live screensaver](docs/media/webos-live.jpg) |
 
-*Android screenshots come from the Android TV emulator (API 28, 1920×1080). webOS and Tizen screenshots come from the web app in headless Chrome with a Tizen shim, not from a real TV. The Arcade, OmaFire and Live shots are rendered at 1920×1080 from the shipped app assets, which is the same code that runs on Android TV, LG and Samsung.*
+*Android screenshots come from the Android TV emulator (API 28, 1920×1080).*
 
 ---
 
@@ -268,27 +252,6 @@ With omarchy-link paired, TV and PC switch to campfire together.
 - `omarchy-link session --daemon` keeps the link running as a service, with a systemd user unit to copy in `pc-plugin/omarchy-link/README.md` ([#79](https://github.com/piermark/omarchytv/issues/79)).
 - The Waybar widget measures the label it paints and stops running into the neighbouring module (checked with `qmllint`; not yet verified on a running bar) ([#81](https://github.com/piermark/omarchytv/issues/81)).
 
-## What's New in `2.13.11` (LG webOS & Samsung Tizen)
-
-Bug-fix release for LG and Samsung, from the same shared web app. **Android TV is unchanged:** keep using [2.13.8](https://github.com/piermark/omarchytv/releases/tag/v2.13.8). Release: [GitHub](https://github.com/piermark/omarchytv/releases/tag/v2.13.11) · [GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.13.11).
-
-- **Weather: search any city** ([#88](https://github.com/piermark/omarchytv/issues/88)). "Search city…" uses what you type (Open-Meteo geocoding, no key, the same service as Android) and lists up to 6 matches. 58 built-in cities (world capitals and key APAC cities) filter as you type and work offline.
-- **Pair your PC by typing its address** ([#5](https://github.com/piermark/omarchytv/issues/5)): a valid `host[:port]` in "Pair Omarchy Linux PC" adds "Connect to …".
-- **No placeholder data** (#5): real OmarchyTV uptime, online/offline instead of a fixed "Wi-Fi", and "—" instead of made-up AI credit amounts when the PC doesn't send them.
-- **Screensaver and top bar fixes by @OldJobobo:** block art without glyph gaps ([#98](https://github.com/piermark/omarchytv/pull/98)), text effects across the full screen ([#100](https://github.com/piermark/omarchytv/pull/100)), top-bar clock centred ([#99](https://github.com/piermark/omarchytv/pull/99)).
-- **webOS 25 confirmed** on an LG 55QNED80T6A by @Imacx-maria ([#95](https://github.com/piermark/omarchytv/issues/95)).
-- UI languages are still English, Italian and German.
-
-## What's New in `2.13.2-testing` (LG webOS) / `2.13.6-testing` (Samsung Tizen)
-
-One shared web app, two version numbers: the Samsung widget is numbered 2.13.6 so it installs over the earlier 2.13.5 test widget. Release: [GitHub](https://github.com/piermark/omarchytv/releases/tag/v2.13.2-testing-webos-tizen) · [GitLab](https://gitlab.com/piermark/omarchytv/-/releases/v2.13.2-testing-webos-tizen).
-
-- **Bigger text on LG webOS and Samsung Tizen:** launcher text can now be enlarged on both TVs from **Settings > System > Text size**: Small 90%, Normal 100% (default), Large 115% and Extra large 130%. It applies to the whole launcher, it is saved across restarts, and it is translated in English, Italian and German.
-- **Crisp Cinemarchy and OMARCHY logos:** the block-art logos are now drawn as vector graphics, so they stay sharp at 1080p and 720p.
-- **Lighter screensaver on Samsung:** on Tizen the Aquarium renders at half resolution (it still fills the screen), thanks to the first Samsung test by Wes (@wesleygrimes, #60). webOS stays at full resolution.
-- **Samsung Tizen improvements** by @fraction12 (#61): installed-app discovery with native artwork, and real TV/HDMI source switching.
-- **Smoother Aquarium screensaver** by @jdtimothy: fewer pauses and audio dropouts, fixed End Credits (#62), and the ducks no longer teleport (#63).
-
 ## What's New in `2.13.0-beta` (`versionCode 21`, pre-release)
 
 - **Default Aquarium screensaver: "asciiquarium × Second Reality" homage + 4-channel tracker audio:** the default screensaver (`saverArt = "aquarium"`, sound on by default, `M` toggles mute) is now a small demo in five parts that loop: **Surface** (ship with OMARCHY on the hull, whale and spout, ducks), **Descent**, **Mid waters** (porthole lens, copper bars, the moving OMARCHY castle), **Abyss** (translucent glenz vector, angler fish, leviathan) and an **end credits** scroller with greetz. Many fish species swim in depth lanes with parallax, fish breathe bubbles, and a shark eats fish. The depth header and the right ruler show the same depth. The palette comes from the current Omarchy theme. Audio is my own 4-channel tracker-style tune at 48 kHz stereo, with tracker panning (L R R L), click-free envelopes, per-part variations, an ambient abyss, and VU meters fed by the real channel levels. For burn-in, the whole picture shifts a few pixels slowly, the HUD fades in and out, and nothing stays still. Rendering is capped at 30 fps.
@@ -303,9 +266,6 @@ One shared web app, two version numbers: the Samsung widget is numbered 2.13.6 s
 - **Wireless debugging pairing (Android 11+):** `omarchy-tv adb-pair 192.168.1.9:37000 123456 --connect 192.168.1.9:5555` (wraps `adb pair`).
 - **Universal Android TV & Fire TV Support (`minSdk 24`):** Supports Android 7.0+ (`API 24+`), including Fire TV Stick (Fire OS 6, 7, 8), Google TV, Sony Bravia, Nvidia Shield, TCL, Hisense, Xiaomi, and Sharp AQUOS, plus LG webOS (`.ipk`) and Samsung Tizen (`.wgt`).
 - **Send to TV:** `omarchy-tv send <file|URL> [--sub subs.srt] [--queue]`, plus **Send to TV (Cinemarchy)** in the Omarchy menu and a file-manager "Send to TV" action (`pc-plugin/omarchy-tv/share/install-file-manager.sh`).
-- **Samsung Tizen (experimental):** build a `.wgt` with `tizen/build-wgt.sh`; guide in `tizen/INSTALL-TIZEN.md`. Community-tested on Samsung TVs (see [Tested TVs](#tested-tvs)).
-- **webOS hidden apps:** "Show all hidden apps" and translated labels in the Hidden apps menu.
-- **Phone companion:** type `IP:PORT` to use a custom ADB port.
 - **Fixes and credits:** IPTV `--epg` parsing fix and corrected wallpaper credits. See `CHANGELOG.md` for details.
 
 ### Cinemarchy @dhh37, YouTube embed and the TV companion (2.13.0-beta)
@@ -317,7 +277,6 @@ One shared web app, two version numbers: the Samsung widget is numbered 2.13.6 s
   - **Android:** it now draws Tom's 14 shapes, 11 colours and eyes too, with the same bob, blink, glance, sleep and drift, an unread dot, and the same Settings → Grok Bot options (shape, colour, size, name badge, animation, agent). The Blue key opens the chat (thanks, @andersonleite, #65), the mic/Search key opens it by voice, and long-press Menu, then OK, also works.
   - **Answers:** they come from the Grok Bot on your PC: through omarchy-link on Android, and through `omarchy-tv webos serve` with its ask code on webOS/Tizen. Otherwise, Android uses Ask with your chosen AI provider and webOS/Tizen uses grok.com.
   - **Also:** "open Netflix" / "apri YouTube" opens apps on the TV. Links in a reply become OK-to-play buttons.
-  - **Grok Bot · Omarchy TUI on LG/Samsung (new in `2.13.9`):** the Android TUI window now runs on webOS and Tizen too: Menu > ⌨ Grok Bot (Omarchy TUI). It switches themes, wallpapers, screensavers and their speed, opens apps and web apps (grok.com, ChatGPT, Claude, Hermes), and asks the same agents as Android: Grok Bot, the AIs signed in on your PC (Claude, Codex, Grok, Hermes, Gemini, ollama…) or Grok Bot diretto. Also new: Menu > Grok Bot & AI, Menu > Web apps, companion offset, and LG app icons now stay after a theme change. Details in [INSTALL-WEBOS.md](webos/INSTALL-WEBOS.md).
   - **What the platforms allow:** the webOS Magic Remote mic always goes to webOS. On Android, Google Assistant stays one setting away (`"voiceKey": "assistant"`).
 - Config keys: `cinemarchy.embedPlayer`, `cinemarchy.dhhLastSeen`, `plugins.companionOverlay`, `plugins.companionCorner` (`bottom-right`, `bottom-left`, `top-right`, `top-left`), `plugins.companionOffsetX/Y` (dp, max 240). PC side: `grokbotBridge`, `grokbotDesktopDir`, `grokbotTimeoutS`, and `OMARCHY_GROKBOT_DESKTOP_REF` (defaults to his `v0.2.0` tag). Android, webOS and Tizen: `companionShape`, `companionColor`, `companionSize`, `companionBadge`, `companionAnim`, `companionAgent`. webOS/Tizen: `grokbotCode`. Android: `voiceKey` = `companion` (default) | `launcher` | `assistant`.
 
@@ -373,12 +332,7 @@ One shared web app, two version numbers: the Samsung widget is numbered 2.13.6 s
 - **Zero-API-Cost AI CLI Bridge**: Answers prompts from the TV's **Grok Bot · Omarchy TUI** using your already-signed-in desktop CLIs (`grok`, `claude`, `codex`, `gemini`, `hermes`, or local `ollama`).
 - **Native MCP Server (`omarchy-tv mcp`)**: Exposes your TV to desktop AI agents over stdio (`--stdio`) or localhost HTTP (`--http --port 8990`, bound to `127.0.0.1` with a 256-bit Bearer token in `~/.config/omarchy-tv/mcp-token`).
 - **Low-Latency H.264 Desktop Screen Mirroring ("PC Screen")**: Streams your Linux desktop to the TV via `gpu-screen-recorder` or `wf-recorder`.
-- **Wireless Updater (`omarchy-tv update`)**: Updates Android TV via `adb` (verifying signing certificate and versionCode) and LG webOS via `ares-install`.
-
-### 3. Android Smartphone Companion (`OmarchyTV Mobile`, `178 KB`) — [mobile-companion/](mobile-companion/README-MOBILE.md)
-- **No-PC Wireless TV Installer**: Scans your `/24` Wi-Fi LAN, downloads the latest release from GitLab/GitHub, verifies its SHA-256 checksum, performs a pure-Java 2048-bit RSA Wireless ADB handshake (`:5555`), installs OmarchyTV (`pm install -r`), and pins it as your default Home launcher in one tap.
-- **Live Theme Switcher & Touch Remote**: Switch all **32 MIT themes** in real time, control the TV with a tactile D-Pad and media keys, upload custom phone photos as TV wallpapers, and run safe 1-tap reversible brand debloat (`pm disable-user --user 0` / `pm enable`).
-- **LG webOS & Universal Smart TV Bridge (`:8765`)**: Serves themes/wallpapers to LG webOS TVs and hosts the full 1080p HTML5 OmarchyTV Web Launcher (`http://<phone-ip>:8765/tv`) for **Samsung Tizen** and **Hisense VIDAA** TVs.
+- **Wireless Updater (`omarchy-tv update`)**: Updates Android TV via `adb` (verifying signing certificate and versionCode).
 
 ---
 
@@ -430,7 +384,7 @@ Every theme bundled in OmarchyTV `2.13.0-beta` is **100% MIT-licensed** and ship
 
 ### 1. Install on Android TV / Google TV / Sony BRAVIA / Sharp AQUOS (`2.23.0`)
 
-#### Option A — Install via ADB from a PC / Mac
+#### Install via ADB from a PC / Mac
 1. On your TV, enable Developer Options: **Settings → Device Preferences → About → press Build 7 times**, then enable **USB debugging / Network debugging** in **Developer options** and note the TV's IP address.
 2. Connect and install the signed release APK:
    ```bash
@@ -450,11 +404,6 @@ Every theme bundled in OmarchyTV `2.13.0-beta` is **100% MIT-licensed** and ship
    adb shell settings put secure screensaver_components com.omarchytv.home/.OmarchyDream
    adb shell settings put secure screensaver_enabled 1
    ```
-
-#### Option B — Install Wirelessly from Your Android Smartphone (`OmarchyTV Mobile`, no PC needed)
-1. Install **`omarchytv-mobile-2.13.0-beta.apk`** (`177 KB`, SHA-256: `e45a5c0f7ccd662279d34e80ffbf4e9581061603012e8814e5941e8909b67f79`) on your Android phone.
-2. Tap **Scan LAN** to auto-discover your TV on `:5555` / `:47800`.
-3. Tap **1-Tap Install / Update OmarchyTV** — the phone downloads the release APK, verifies the SHA-256 digest, performs a 2048-bit RSA Wireless ADB handshake, installs the APK via `pm install -r`, and pins OmarchyTV as your Home screen.
 
 Grok Bot without a PC: **[docs/GROKBOT-DIRECT.md](docs/GROKBOT-DIRECT.md)** (your own webhook routine, replies through ntfy.sh on a random topic).
 
@@ -520,24 +469,9 @@ Full PC plugin documentation: **[pc-plugin/README.md](pc-plugin/README.md)** and
 
 ---
 
-### 5. LG webOS and Samsung Tizen TVs — Experimental (`2.23.0`)
-- **LG webOS:** `omarchytv-webos-2.23.0-testing.ipk`. Install guide: **[webos/INSTALL-WEBOS.md](webos/INSTALL-WEBOS.md)**.
-- **Samsung Tizen:** `OmarchyTV-tizen-2.23.0-unsigned.wgt` is unsigned: sign it with your own Samsung certificate in Tizen Studio before installing. Guide: **[tizen/INSTALL-TIZEN.md](tizen/INSTALL-TIZEN.md)**.
-- Both share the same web app (`webos/app`): Omarchy Pulse as the screensaver, the Arcade (nine games), Cinemarchy, the **Settings > System > Text size** option (90/100/115/130%), Cinemarchy 0.1.0-alpha, the Grok Bot companion (Blue key), the plugin marketplace and both Aquariums.
+### 5. Guides for the new `2.13.0-beta` features
 
----
-
-### 6. Guides for the new `2.13.0-beta` features
-
-Every command below comes from `omarchy-tv --help` in this release. I tested these features with the unit tests, the Android TV emulator and the webOS/Tizen simulator, not yet on every real TV.
-
-| Ambilight & Lights (webOS) | Grok Bot companion in a corner | Random theme / wallpaper toggles |
-|---|---|---|
-| ![Ambilight & Lights menu](docs/media/webos-lights.jpg) | ![Companion moved to the bottom-left corner](docs/media/webos-companion-corner.jpg) | ![Themes list with Random theme and Random wallpaper / intro](docs/media/webos-themes-random.jpg) |
-
-| Tokyo Roadster by [@tcballard](https://github.com/tcballard): Wall Ride | Starlight | Ramp |
-|---|---|---|
-| ![OmarchyTV home with Tokyo Roadster, Wall Ride wallpaper](docs/media/webos-tokyo-roadster-wall-ride.jpg) | ![OmarchyTV home with Tokyo Roadster, Starlight wallpaper](docs/media/webos-tokyo-roadster-starlight.jpg) | ![OmarchyTV home with Tokyo Roadster, Ramp wallpaper](docs/media/webos-tokyo-roadster-ramp.jpg) |
+Every command below comes from `omarchy-tv --help` in this release. I tested these features with the unit tests and the Android TV emulator, not yet on every real TV.
 
 #### Wireless Extended Display (PC → TV, Hyprland, experimental)
 ```bash
@@ -550,7 +484,6 @@ omarchy-tv screen start [--audio]        # mirror instead of extend ("Schermo PC
 
 #### Ambilight and Hue / Home Assistant follow the theme
 - **Android TV:** `Settings → Ambilight & Lights`. On Philips TVs I use the local JointSpace API (`TV IP (JointSpace)`, `Auto-detect TV`, `Test connection`). Modes: `theme colours`, `theme + follow video`, `follow video`, `cinema (dim)`, plus `Brightness`. Opening an app or a video switches back to follow video. Under `Lights hub` you choose a Philips Hue Bridge or Home Assistant, then `Test hub` and `Apply theme colours now`.
-- **LG webOS / Samsung Tizen:** `Settings → Ambilight & Lights`. Cycle `Lights hub` (off → Philips Hue → Home Assistant). For Hue: `Find Hue Bridge` (or type the IP), press the bridge button, then `Pair`. For Home Assistant: enter the URL, a long-lived token and the `light.` entity id(s).
 - When you change theme, the lights take the theme's accent colour; Cinemarchy dims them.
 - Step-by-step setup and troubleshooting: [docs/LIGHTS.md](docs/LIGHTS.md).
 - **Tested on real hardware:** on Oct 31, 2026 I tested this on a Sony BRAVIA 4K GB (Android TV 9) running 2.13.7-testing. OmarchyTV found the Philips Hue hub (bridge) on the LAN automatically and connected to it, and the lights synced to the active theme's colour. They show the theme colour while the launcher is on screen and turn off when you leave OmarchyTV (the `When leaving the launcher` → `Turn off` setting, in Italian `Quando esco dal launcher`). I haven't tested other TV models yet.
@@ -588,7 +521,6 @@ Subtitles can be a local `.srt`/`.vtt`/`.ass` or a URL. A local one is streamed 
 
 #### Grok Bot companion on the TV (experimental)
 - **Android TV:** long-press **Menu** on the remote to select the floating bot, then **OK** opens the chat with keyboard and voice input. In `Settings → Grok Bot & AI` pick `Companion corner` (bottom-right, bottom-left, top-right, top-left), or switch `Floating companion on the home screen` off: the Grok Bot logo then disappears.
-- **LG webOS / Samsung Tizen:** the **Blue** key opens the chat; the on-screen keyboard opens only when you select the text field.
 - If Tom Ballard's ([@tcballard](https://github.com/tcballard)) MIT [Agent Desktop](https://github.com/tcballard/omarchy-plugin-grokbot-desktop) (formerly Grok Bot Desktop Companion) runs on the PC, I route the questions to it through `omarchy-link` (also `omarchy-tv plugins grokbot "<message>"` from the PC). Without it, answers come from Ask (Android) or grok.com in the TV browser (webOS/Tizen).
 
 #### Random theme and wallpaper rotation
@@ -614,11 +546,8 @@ omarchy-tv adb-key input --tv tv.local:5555 --lock                        # adva
 ```
 `adb-pair` wraps the platform-tools `adb pair` (the pairing port and code are shown in the TV's Wireless debugging screen). `adb-lock` runs `adb usb`, so the TV stops listening on port 5555 until you turn network debugging on again in Developer options.
 
-
 ## Compatible Devices
 - **Works**: Android TV and Google TV devices (Android 7+). Tested on Sony KD-55XE9005 (Android 9), Google TV Streamer (Android 14), Philips 55OLED718 (Android 14), Sharp AQUOS, and Noblex/Hisense (Android 11). Needs network debugging / adb.
-- **Experimental (`testing`)**: **LG webOS TVs** (webOS 3.x+ via Developer Mode / `webOS Dev Manager` or `ares-install`; see [webos/INSTALL-WEBOS.md](webos/INSTALL-WEBOS.md)).
-- **Universal WebTV Browser Mode**: Samsung Tizen and Hisense VIDAA via `OmarchyTV Mobile` (`http://<phone-ip>:8765/tv`).
 - **Untested**: Fire OS devices (Fire TV Stick 4K Max / 4K Plus, Android-based) and projectors with Android TV (e.g. JMGO global versions).
 - **Not supported natively**: Fire TV Stick 4K Select (Amazon Vega OS, not Android), Roku, Apple TV.
 
@@ -631,15 +560,9 @@ omarchy-tv adb-key input --tv tv.local:5555 --lock                        # adva
 | Sharp AQUOS Android TV | 11+ | ? | 2.12.0-beta | ok (community) | Live TV `jp.co.sharp.av.android.aquostvapp` & scrollable menus added; reported & tested by @x_andersonleite |
 | Noblex TV (Hisense platform) | 11 | ? | 2.11.0-beta | ok (community) | tested by @ilafayajose |
 | Philips 55OLED718/12 | 14 | ? | 2.13.0-beta | ok (community) | Google TV Home lock: works with the HomeOverride accessibility workaround (no root, survives reboot); OmarchyDream + ASCII Aquarium verified; physical remote Home not verified. Tested by @sevos ([#22](https://github.com/piermark/omarchytv/issues/22)) |
-| LG 32LQ63006LA (2022) | webOS 22 | — | 2.13.2-testing (webOS) | ok | installed with Developer Mode + `ares-cli`; Cinemarchy YouTube playback, dock apps, Grok Bot companion and SpaceX TV verified with the remote; 2.13.2 retested by Marco |
-| Samsung UN65CU7000FXZA (2023) | Tizen 9.0 | — | 2.13.0-beta (Tizen .wgt) | ok (community) | installs and launches on a retail Samsung, signed with a Samsung certificate; tested by Wes (@wesleygrimes) ([#60](https://github.com/piermark/omarchytv/issues/60)) |
-| LG 55QNED80T6A | webOS 25 (10.3.2-33) | — | 2.13.9 (webOS) | ok (community) | first webOS 25 report: installs and runs; tested by @Imacx-maria ([#95](https://github.com/piermark/omarchytv/issues/95)) |
-| Samsung UN65AU7000 (AU7000, 65", 2021) | Tizen 6 | — | 2.13.6-testing (Tizen web app) | ok (community) | working; reported as "UN65AU67000FXZX" (likely UN65AU7000FXZA); community report via X |
 | TCL 40S5400A (MT9221, 1 GB RAM, 1280x720) | 11 | ? | 2.13.8 | ok (community) | first TCL report: installs and runs, and works as Home once the stock launcher is disabled (`pm disable-user`), because the Home preference is not kept otherwise; TclAppBoot needs `APP_AUTO_START` to bring the launcher back after boot; its keyboard trapped D-pad focus in text dialogs (see [#86](https://github.com/piermark/omarchytv/issues/86)); reported by GrantCharge ([#75](https://github.com/piermark/omarchytv/issues/75)) |
 | Amazon Fire TV Stick HD AFTSS | 9 (Fire OS 7.7.1.3) | 138 (Amazon WebView) | 2.13.0-beta | works (community) | installs and launches; HomeOverride works but has Fire OS quirks (double Home events, accessibility reset on reboot); tested by @podzpau ([#58](https://github.com/piermark/omarchytv/issues/58)) |
 
-| LG 65SK8500PLA (2018, 4K) | webOS 4.4 | — | 2.14.0 (webOS) | ok (community) | unrooted, Developer Mode; installed TV apps listed and launched after the permission prompt (missed once on first boot, fixed with Re-pair with TV); reported by @postmanpat-303 ([#127](https://github.com/piermark/omarchytv/issues/127)) |
-| LG OLED77B4PUA | webOS 25 (10.3.2) | — | 2.14.0 (webOS) | ok (community) | Developer Mode; runs daily; reported by @XanderHalloran ([#131](https://github.com/piermark/omarchytv/issues/131)) |
 | Hisense 65U8QG (Google TV) | 14 | 156 | 2.13.0-beta | ok (community) | ADB over Ethernet needs Wi-Fi debugging first, see the steps in [#102](https://github.com/piermark/omarchytv/issues/102); reported by @KeroZelvin |
 | Philips Google TV TA1 (PH1M_WW_9972) | 12 | ? | 2.13.8 | ok (community) | the firmware gives the Blue key to the TV manual when another app is open: bind it to the `grokbot` action ([#91](https://github.com/piermark/omarchytv/issues/91)); reported by @ghpo |
 | Sony XBR-75X900H | 9 | ? | 2.13.8 | ok (community) | reported by @bkbtech ([#71](https://github.com/piermark/omarchytv/issues/71)) |
@@ -699,7 +622,7 @@ Cinemarchy has its own version (0.1.0-alpha), separate from OmarchyTV. It's an e
 
 ### Grok Bot: Blue key, PC mode and Direct mode
 
-Press **Blue** to chat with Grok Bot, or hold it to talk. On webOS and Tizen, holding Blue for about 0.65 s starts voice. On Android TV the mic key also works when OmarchyTV is the Assistant. Samsung voice/search keys work when the TV lets apps have them.
+Press **Blue** to chat with Grok Bot, or hold it to talk. On Android TV the mic key also works when OmarchyTV is the Assistant.
 
 - **PC mode**: Tom Ballard's ([@tcballard](https://x.com/tcballard)) Agent Desktop (formerly Grok Bot Desktop Companion) on the Omarchy PC. It needs the PC on.
 - **Direct mode**: your own Grok Bot webhook routine. It works with the PC off and is used when no PC is linked or the PC can't be reached.

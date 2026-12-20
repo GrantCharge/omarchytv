@@ -15,7 +15,7 @@ import java.util.Random;
  * The question goes to the user's own routine webhook (POST JSON, the routine's Sender key as Bearer and
  * X-Automation-Key, the same two headers grokbot-ask sends); the routine publishes {id, text, action} to
  * https://ntfy.sh/&lt;reply_topic&gt; (or the user's own ntfy server, v2.15) and the TV polls that topic. Plain Java (org.json only), unit-tested; the same
- * rules as webos/app/grokdirect.js. It is an addition next to the PC companion, which it never touches.
+ * rules as upstream webos/app/grokdirect.js. It is an addition next to the PC companion, which it never touches.
  */
 final class GrokbotDirect {
     static final long POLL_MS = 2_000, TIMEOUT_MS = 90_000;

@@ -21,8 +21,8 @@ public class RadarActivityTest {
         assertTrue(RadarActivity.asset("/assets/radar/radar-land.js"));
         assertTrue(RadarActivity.asset("/assets/pulse/pulse-tv-hub.js"));
         assertTrue(RadarActivity.asset("/assets/pulse/pulse-tv-data.js"));
-        assertFalse(RadarActivity.asset("/assets/saver/qrcode.js"));
-        assertFalse(RadarActivity.asset("/assets/saver/qr.js"));
+        assertFalse(RadarActivity.asset("/assets/games/qrcode.js"));
+        assertFalse(RadarActivity.asset("/assets/games/qr.js"));
         assertFalse(RadarActivity.asset("/assets/saver/index.html"));
         assertFalse(RadarActivity.asset("/assets/pulse/pulse.js"));
         assertFalse(RadarActivity.asset("/assets/games/index.html"));

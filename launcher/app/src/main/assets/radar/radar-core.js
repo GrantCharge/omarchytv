@@ -1,5 +1,5 @@
 /*
- * The plane radar's arithmetic, with nothing of the page in it (tested in webos/tests/radar.test.js): the map's
+ * The plane radar's arithmetic, with nothing of the page in it (tested in upstream webos/tests/radar.test.js): the map's
  * projection and tiles, which class a plane is, the two feeds merged, where a plane is now, and what the remote's
  * arrows pick. Loaded after radar-icons.js. ES5. MIT.
  */

@@ -8,7 +8,7 @@ import java.util.Locale;
 /**
  * v2.14 boot screen: the script that {@link BootScreenView} plays when the TV starts. Pure Java (no Android
  * imports) so the timing and the text are unit-tested in {@code BootScriptTest}. The LG webOS / Samsung Tizen
- * app plays the same script from {@code webos/app/boot.js} (a test checks that both say the same lines).
+ * app plays the same script from {@code upstream webos/app/boot.js} (a test checks that both say the same lines).
  *
  * About 7 s in total, skippable with any key:
  * <ol>
@@ -275,7 +275,7 @@ final class BootScript {
     /**
      * v2.14 boot sound: the cues between two clock times (from exclusive, to inclusive; from &lt; 0 = the start):
      * power, beep (first BIOS line), tick (memory count), zap (screen clear), disk (each systemd line), key (each
-     * typed character), whoosh (the wordmark). Same as webos/app/boot.js cues(); played by {@link BootSound}.
+     * typed character), whoosh (the wordmark). Same as upstream webos/app/boot.js cues(); played by {@link BootSound}.
      */
     java.util.List<String> cues(int from, int to) {
         java.util.List<String> out = new java.util.ArrayList<>();

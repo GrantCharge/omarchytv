@@ -19,7 +19,7 @@ import java.util.regex.Pattern;
 
 /**
  * GrokBot Office (v2.20, optional, off by default): the rules behind the office, with no Android in them (JVM-tested
- * by OfficeTest; the same rules as webos/app/office.js). The bots and the weekly usage are only what the PC pushed
+ * by OfficeTest; the same rules as upstream webos/app/office.js). The bots and the weekly usage are only what the PC pushed
  * (omarchy-tv office push: PUT /v1/office, or adb push of omarchytv-office.json) or what a Grok Bot diretto reply
  * carried in its "office" field. Nothing is made up: no bots, an empty office; no usage number, no usage card.
  * 2.20 multi-provider: each bot has a provider tag (grok by default; claude, chatgpt, ...), PC assistants hired for
@@ -523,7 +523,7 @@ public final class Office {
     }
 
     /**
-     * Pixel widths for the Office screens, the same policy as webos/app/office.js: a column of half the
+     * Pixel widths for the Office screens, the same policy as upstream webos/app/office.js: a column of half the
      * panel (at least 560dp, at most 90%) so the title stays on one line and the ask field is not clipped
      * on 720p and 1080p TVs (tvdpi 213 and xhdpi 320).
      */

@@ -29,7 +29,7 @@ import java.util.Random;
  *
  * <p>The scene is a 112x36 character grid cycling through five demo-style parts (Surface, Descent, Mid waters,
  * Abyss with the glenz vector, End credits). The same deterministic tracker song as the web saver
- * ({@code webos/app/saver/homage.js}) is synthesised here at 48 kHz stereo; the VU meters read the real
+ * ({@code upstream webos/app/saver/homage.js}) is synthesised here at 48 kHz stereo; the VU meters read the real
  * per-channel RMS of the audio that was just written.</p>
  */
 final class AquariumHomage {

@@ -31,7 +31,6 @@ final class Surfaces {
      * o.transparent_window. Inactive = 4 % transparency; the focused tile uses the active 0.985.
      */
     static final int DEFAULT = 25;   // v2.9 spec: opacity 0.75 (range 0.40-0.95)
-    static final float ACTIVE_ALPHA = 0.985f;
     /** Settings → Layout → Wallpaper dimming: off (default, the theme wallpaper untouched), light, medium. */
     static final String[] DIM = {"off", "light", "medium"};
 

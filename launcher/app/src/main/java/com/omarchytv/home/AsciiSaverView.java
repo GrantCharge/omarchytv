@@ -62,7 +62,6 @@ public class AsciiSaverView extends View {
     private boolean running;
     private boolean showClock = true;
     private float widthFraction = 0.68f;
-    private long frozenAt = -1;
     private boolean aquariumMode;
     private String statusOverride;
     private volatile boolean soundOn = true;
@@ -119,15 +118,6 @@ public class AsciiSaverView extends View {
         invalidate();
     }
 
-    void setAquariumMode(boolean on) {
-        this.aquariumMode = on;
-        if (running) {
-            if (on && (soundOn || !classicAquarium)) startSynth();
-            else stopSynth();
-        }
-        invalidate();
-    }
-
     public boolean toggleSound() {
         soundOn = !soundOn;
         hudBoostUntil = SystemClock.uptimeMillis() + 6000;
@@ -140,10 +130,6 @@ public class AsciiSaverView extends View {
             else stopSynth();
         }
         invalidate();
-        return soundOn;
-    }
-
-    public boolean isSoundOn() {
         return soundOn;
     }
 
@@ -164,17 +150,8 @@ public class AsciiSaverView extends View {
         if (getWidth() > 0) onSizeChanged(getWidth(), getHeight(), getWidth(), getHeight());
     }
 
-    void freeze(int fx, long atMs, long seedValue) {
-        random.setSeed(seedValue);
-        effect = fx;
-        frozenAt = atMs;
-        newCycle(false);
-        invalidate();
-    }
-
     void start() {
         running = true;
-        frozenAt = -1;
         LauncherConfig cfg = LauncherConfig.get(getContext());
         aquariumMode = isAquarium(cfg);
         boolean wasClassic = classicAquarium;
@@ -451,14 +428,13 @@ public class AsciiSaverView extends View {
         long now = SystemClock.uptimeMillis();
         String spd = LauncherConfig.get(getContext()).screensaverSpeed;
         float mult = "slow".equals(spd) ? 0.6f : "fast".equals(spd) ? 1.75f : 1.0f;
-        long t = frozenAt >= 0 ? frozenAt : Math.round((now - cycleStart) * mult);
+        long t = Math.round((now - cycleStart) * mult);
         long total = IN_MS + HOLD_MS + OUT_MS;
-        if (frozenAt < 0 && t >= total) {
+        if (t >= total) {
             newCycle(true);
             t = 0;
         }
         float phase = (now % 24000L) / 24000f;
-        if (frozenAt >= 0) phase = 0.1f;
         float hold = Math.max(0f, Math.min(1f, (t - IN_MS) / (float) HOLD_MS));
         float ox = originX + driftX * hold * cellW * 0.6f;
         float oy = originY + driftY * hold * cellW * 0.6f;
@@ -496,7 +472,7 @@ public class AsciiSaverView extends View {
             canvas.drawText(time, ox + cols * cellW / 2f, cy, clock);
         }
 
-        if (frozenAt >= 0 || !running) return;
+        if (!running) return;
         boolean animating = t < IN_MS || t > IN_MS + HOLD_MS;
         postInvalidateDelayed(animating ? 33 : 250);
     }
@@ -583,9 +559,9 @@ public class AsciiSaverView extends View {
 
     private void drawHomage(Canvas canvas) {
         long now = SystemClock.uptimeMillis();
-        double sec = (frozenAt >= 0 ? frozenAt : (now - homageStartMs)) / 1000.0;
+        double sec = ((now - homageStartMs)) / 1000.0;
         homage.draw(canvas, sec, soundOn, statusOverride, now < hudBoostUntil ? 1f : 0f);
-        if (running && frozenAt < 0) postInvalidateDelayed(33); // 30 fps cap: it is a screensaver, keep cheap boxes cool
+        if (running) postInvalidateDelayed(33); // 30 fps cap: it is a screensaver, keep cheap boxes cool
     }
 
     private void drawAquarium(Canvas canvas) {
@@ -810,7 +786,7 @@ public class AsciiSaverView extends View {
         canvas.drawText(crab, crabCol * cw, 34.4f * ch, aqPaint);
         canvas.restore();
 
-        if (running && frozenAt < 0) {
+        if (running) {
             postInvalidateOnAnimation();
         }
     }

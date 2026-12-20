@@ -62,6 +62,8 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
         /** v2.21 agent page (omarchytv.json "agentPages"): opened in AgentPageActivity; pkg is "page:<id>". */
         LauncherConfig.AgentPage page;
         int ambient;
+        /** Pictures kept between reloads (installed apps only). */
+        Art art;
 
         Entry(String label, ComponentName component, Drawable banner, Drawable icon) {
             this(label, component, component.getPackageName(), banner, icon);
@@ -75,6 +77,17 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
             this.icon = icon;
         }
     }
+
+    /** An installed app's pictures and name. Loading them opens the app's APK, so reload() keeps them. */
+    private static final class Art {
+        Drawable banner;
+        Drawable icon;
+        String label;
+        int ambient;
+    }
+
+    /** {@link #artKey} → pictures, for the apps of the last reload only. */
+    private java.util.Map<String, Art> arts = new java.util.HashMap<>();
 
     static final float FOCUS_SCALE = 1.04f;
 
@@ -110,21 +123,22 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
         Intent probe = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_LEANBACK_LAUNCHER);
         List<ResolveInfo> found = pm.queryIntentActivities(probe, 0);
         List<Entry> fresh = new ArrayList<>();
+        java.util.Map<String, Art> kept = new java.util.HashMap<>();
         // With the "> tv" section on, the Live TV app lives there; don't show it twice.
         String liveTv = cfg.tvEnabled ? MainActivity.liveTvPackage(ctx) : "";
         for (ResolveInfo ri : found) {
             if (ri.activityInfo == null) continue;
             String pkg = ri.activityInfo.packageName;
             if (pkg.equals(ctx.getPackageName()) || cfg.isHidden(pkg) || pkg.equals(liveTv)) continue;
-            Drawable banner = ri.activityInfo.loadBanner(pm);
-            if (banner == null) banner = ri.activityInfo.applicationInfo.loadBanner(pm);
-            Drawable custom = bannerOverride(pkg);
-            if (custom != null) banner = custom;
-            Drawable icon = ri.loadIcon(pm);
-            String label = String.valueOf(ri.loadLabel(pm));
+            String artKey = artKey(ri.activityInfo);
+            Art art = arts.get(artKey);
+            if (art == null) art = loadArt(ri, pm);
+            kept.put(artKey, art);
+            String label = art.label;
             // v2.10: Sony system tiles hide list exists but is OFF by default (no apps hidden); "showSonySystem": false hides them.
             if (pkg.startsWith("com.sony.") && !showSony && SONY_HIDDEN.contains(label.trim().toLowerCase(java.util.Locale.ROOT))) continue;
-            Entry en = new Entry(label, new ComponentName(pkg, ri.activityInfo.name), banner, icon);
+            Entry en = new Entry(label, new ComponentName(pkg, ri.activityInfo.name), art.banner, art.icon);
+            en.art = art;
             en.system = (ri.activityInfo.applicationInfo.flags
                     & (android.content.pm.ApplicationInfo.FLAG_SYSTEM | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
             fresh.add(en);
@@ -164,9 +178,31 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
             if (ra != rb) return Integer.compare(ra, rb);
             return a.label.compareToIgnoreCase(b.label);
         });
+        arts = kept;
         items.clear();
         items.addAll(fresh);
         notifyDataSetChanged();
+    }
+
+    private Art loadArt(ResolveInfo ri, PackageManager pm) {
+        Art art = new Art();
+        art.banner = ri.activityInfo.loadBanner(pm);
+        if (art.banner == null) art.banner = ri.activityInfo.applicationInfo.loadBanner(pm);
+        Drawable custom = bannerOverride(ri.activityInfo.packageName);
+        if (custom != null) art.banner = custom;
+        art.icon = ri.loadIcon(pm);
+        art.label = String.valueOf(ri.loadLabel(pm));
+        return art;
+    }
+
+    /** Changes when the app is updated, its banners/<package>.png changes, or the TV goes dark or light. */
+    private String artKey(android.content.pm.ActivityInfo ai) {
+        String apk = ai.applicationInfo.sourceDir;
+        java.io.File png = bannerFile(ai.packageName);
+        return ai.packageName + "/" + ai.name
+                + "|" + apk + "|" + (apk != null ? new java.io.File(apk).lastModified() : 0L)
+                + "|" + (png != null ? png.lastModified() + "," + png.length() : "")
+                + "|" + (ctx.getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK);
     }
 
     /** Tile size, gaps and border from settings (omarchytv.json "geometry"). */
@@ -419,10 +455,8 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
      * Absent (the default) or unreadable → null, and the app's own banner is used.
      */
     private Drawable bannerOverride(String pkg) {
-        java.io.File dir = ctx.getExternalFilesDir(null);
-        if (dir == null || pkg.indexOf('/') >= 0 || pkg.startsWith(".")) return null;
-        java.io.File f = new java.io.File(new java.io.File(dir, "banners"), pkg + ".png");
-        if (!f.isFile() || f.length() > 4L * 1024 * 1024) return null;
+        java.io.File f = bannerFile(pkg);
+        if (f == null || !f.isFile() || f.length() > 4L * 1024 * 1024) return null;
         android.graphics.BitmapFactory.Options o = new android.graphics.BitmapFactory.Options();
         o.inJustDecodeBounds = true;
         android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
@@ -432,6 +466,12 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
         while (o.outWidth / (o.inSampleSize * 2) >= 640) o.inSampleSize *= 2;   // keep tiles light (≈640 px wide)
         android.graphics.Bitmap b = android.graphics.BitmapFactory.decodeFile(f.getPath(), o);
         return b != null ? new android.graphics.drawable.BitmapDrawable(ctx.getResources(), b) : null;
+    }
+
+    private java.io.File bannerFile(String pkg) {
+        java.io.File dir = ctx.getExternalFilesDir(null);
+        if (dir == null || pkg.indexOf('/') >= 0 || pkg.startsWith(".")) return null;
+        return new java.io.File(new java.io.File(dir, "banners"), pkg + ".png");
     }
 
     Drawable bannerAt(int position) {
@@ -453,7 +493,9 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
     int ambientColorAt(int position) {
         if (position < 0 || position >= items.size()) return 0xFF444444;
         Entry e = items.get(position);
+        if (e.ambient == 0 && e.art != null) e.ambient = e.art.ambient;
         if (e.ambient == 0) e.ambient = vividColor(e.banner != null ? e.banner : e.icon);
+        if (e.art != null) e.art.ambient = e.ambient;
         return e.ambient;
     }
 

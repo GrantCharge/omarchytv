@@ -131,10 +131,6 @@ public final class IptvStore {
         return p(c).getString("prev", "");
     }
 
-    public static String currentChannel(Context c) {
-        return p(c).getString("cur", "");
-    }
-
     // ---- downloads (blocking: call off the main thread) -----------------------------------------
 
     public static byte[] fetch(Context c, String url, String cacheName, long maxAgeMs) throws Exception {
