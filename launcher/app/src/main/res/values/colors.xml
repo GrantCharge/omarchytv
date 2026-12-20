@@ -14,9 +14,6 @@
     <color name="tn_fg_dim">#FFA9B1D6</color>
     <color name="tn_blue">#FF7AA2F7</color>
     <color name="tn_purple">#FFBB9AF7</color>
-    <color name="tn_cyan">#FF7DCFFF</color>
     <color name="tn_green">#FF9ECE6A</color>
     <color name="tn_orange">#FFFF9E64</color>
-    <color name="tn_red">#FFF7768E</color>
-    <color name="tn_yellow">#FFE0AF68</color>
 </resources>

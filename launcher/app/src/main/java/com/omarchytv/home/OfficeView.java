@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * GrokBot Office: the room, drawn on the canvas (the same art as webos/app/office.js, all our own). The room, the
+ * GrokBot Office: the room, drawn on the canvas (the same art as upstream webos/app/office.js, all our own). The room, the
  * neon sign and a desk are drawn once into bitmaps; each frame only places them and the bots. At most 30 frames a
  * second, and no frames at all unless the activity is resumed and the view is on screen (setRunning).
  */

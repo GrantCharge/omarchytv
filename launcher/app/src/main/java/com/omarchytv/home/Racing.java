@@ -44,7 +44,6 @@ import java.util.regex.Pattern;
 final class Racing {
 
     static final int YEAR = 2026;
-    static final String DEFAULT_ZONE = "Asia/Bangkok";
     static final String F1 = "f1", MOTOGP = "motogp";
     /**
      * 2.15 every series the widget can follow, with the label it shows: the MotoGP classes from the MotoGP API, the

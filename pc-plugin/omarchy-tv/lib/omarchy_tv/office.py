@@ -5,7 +5,7 @@
   omarchy-tv office show               what the TV gets now
   omarchy-tv office clear              empty the office
 
-The file is yours (or your Grok Bot's): nothing is made up here. The same rules as the TV (webos/app/office.js and
+The file is yours (or your Grok Bot's): nothing is made up here. The same rules as the TV (upstream webos/app/office.js and
 Office.java): at most 24 bots, a name each (24 characters), optional role, colour (#rrggbb or a name), status
 (working, idle, done, error), task and provider (grok, claude, chatgpt or another short word; grok when missing:
 only a tag on the nameplate); the usage card only when "usage" has a weekly_pct between 0 and 100.

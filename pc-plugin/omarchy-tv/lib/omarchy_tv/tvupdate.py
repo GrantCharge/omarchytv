@@ -180,7 +180,7 @@ def install_tizen(pkg: Path, cfg: dict, tv_ip: str, tracker) -> None:
     stage, out = pkg.parent / "stage", pkg.parent / "signed"
     out.mkdir()
     _unpack_wgt(pkg, stage)
-    # The same command as tizen/build-wgt.sh, on the release's files.
+    # The same command as upstream tizen/build-wgt.sh, on the release's files.
     _fail(_run([tizen, "package", "-t", "wgt", "-s", str(profile), "-o", str(out), "--", str(stage)]), "tizen package")
     signed = next(iter(sorted(out.glob("*.wgt"))), None)
     if not signed:

@@ -35,11 +35,6 @@ Menu path: **Settings → Ambilight & Lights → Lights hub**. In Italian it's *
 
 `Forget hub` removes the saved address and credentials from the TV, after asking you to confirm.
 
-### LG webOS / Samsung Tizen
-Go to **Settings → Ambilight & Lights**. Cycle `Lights hub` (off → Philips Hue → Home Assistant).
-- **Hue:** `Find Hue Bridge` (or type the address), press the bridge button, then `Pair`.
-- **Home Assistant:** enter the URL, a long-lived token and the `light.` entity ids.
-
 ## Troubleshooting
 
 - **"not found" after `Find Hue Bridge`:** the TV needs internet access for the discovery service, and the bridge must be on the same LAN. Otherwise, type the bridge address shown in the Hue app (Settings → Bridges).

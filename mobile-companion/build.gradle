@@ -1,6 +1,0 @@
-// OmarchyTV Mobile (com.omarchytv.mobile) v2.12.0-beta
-// Universal Smart TV Companion (Android TV, LG webOS, Samsung Tizen, Hisense VIDAA)
-// Can be built via Gradle or standalone ./build-mobile.sh (aapt2 + javac + d8 + zipalign + apksigner)
-plugins {
-    id 'com.android.application' version '8.2.0' apply false
-}

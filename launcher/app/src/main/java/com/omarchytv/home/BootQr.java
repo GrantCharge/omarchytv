@@ -5,7 +5,7 @@ import android.graphics.Paint;
 
 /**
  * v2.14 QR code of OmarchyTV on the Android boot screen (setting "boot + Live", off by default): the project page,
- * precomputed with qrcode-generator (Kazuhiko Arase, MIT) through webos/app/qr.js; webos/tests/qr.test.js checks
+ * precomputed with qrcode-generator (Kazuhiko Arase, MIT) through upstream webos/app/qr.js; upstream webos/tests/qr.test.js checks
  * these rows still match. Drawn in the theme's own colours (light foreground, dark background), so it scans.
  */
 final class BootQr {

@@ -1153,14 +1153,6 @@ public final class LinkServer {
         }
     }
 
-    /** The code on screen changed (page reopened): forget the attempt count and any pending start. */
-    public void resetPairing() {
-        synchronized (pairLock) {
-            failures = 0;
-            pending = null;
-        }
-    }
-
     // ---- authentication (§5) -----------------------------------------------------------------------
 
     static final class Auth {

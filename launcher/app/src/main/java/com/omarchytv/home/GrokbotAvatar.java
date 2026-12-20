@@ -120,7 +120,7 @@ final class GrokbotAvatar {
         return argb(c[i * 4 + 2].isEmpty() ? c[i * 4 + 1] : c[i * 4 + 2]);
     }
 
-    /** Eye colour on the TV: his CUTOUT, or black on the white-drawn black (same as webos/app/companion.js). */
+    /** Eye colour on the TV: his CUTOUT, or black on the white-drawn black (same as upstream webos/app/companion.js). */
     static int eye(String name) {
         int i = colorIndex(name);
         if (i < 0) return argb(GrokbotAvatarData.CUTOUT);

@@ -252,7 +252,7 @@ final class GrokbotMark extends View {
         c.drawCircle(x, y, d, dot);
     }
 
-    /** Tom's avatar, drawn like webos/app/companion.js avatarSvg() (his shapes.js svgPath + face.js eyes). */
+    /** Tom's avatar, drawn like upstream webos/app/companion.js avatarSvg() (his shapes.js svgPath + face.js eyes). */
     private void drawAvatar(Canvas c) {
         float w = getWidth(), h = getHeight(), rad = Math.min(w, h) * 0.44f, cx = w / 2f, cy = h / 2f;
         float[] pts = GrokbotAvatar.points(avatar);

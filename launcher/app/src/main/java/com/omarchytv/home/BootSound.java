@@ -12,7 +12,7 @@ import java.util.Random;
 
 /**
  * v2.14 boot sound on Android TV: an old PC and its CRT coming up, synthesised (no audio files), the same cues as
- * webos/app/boot-sound.js: power (relay clack, the tube's thump, a dying degauss hum), beep (POST), tick (memory
+ * upstream webos/app/boot-sound.js: power (relay clack, the tube's thump, a dying degauss hum), beep (POST), tick (memory
  * count), zap (screen clear), disk (a seek per systemd line), key (a keystroke), whoosh (the wordmark, with a soft
  * chord). Quiet on purpose. Each cue is rendered once to 16-bit PCM and played with a static AudioTrack on its own
  * thread; nothing touches the UI thread. Setting: bootSound (default on).

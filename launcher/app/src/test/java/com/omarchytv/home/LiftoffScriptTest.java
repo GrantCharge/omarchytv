@@ -12,12 +12,12 @@ import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 
-/** v2.14 liftoff countdown, Wake-on-LAN packet and the update picker (same cases as webos/tests/liftoff.test.js). */
+/** v2.14 liftoff countdown, Wake-on-LAN packet and the update picker. */
 public class LiftoffScriptTest {
 
     @Test
     public void sharedCases() throws Exception {
-        String json = new String(Files.readAllBytes(new File("../../webos/tests/liftoff-cases.json").toPath()), StandardCharsets.UTF_8);
+        String json = new String(Files.readAllBytes(new File("src/test/resources/liftoff-cases.json").toPath()), StandardCharsets.UTF_8);
         JSONArray cases = new JSONArray(json);
         for (int i = 0; i < cases.length(); i++) {
             JSONObject c = cases.getJSONObject(i), s = c.getJSONObject("s");

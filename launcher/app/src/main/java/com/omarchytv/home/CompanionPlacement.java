@@ -69,7 +69,7 @@ final class CompanionPlacement {
         return "medium";
     }
 
-    /** Same scale as webos/app/companion.js SIZES. */
+    /** Same scale as upstream webos/app/companion.js SIZES. */
     static float sizeScale(String v) {
         String c = size(v);
         return "small".equals(c) ? 0.75f : "large".equals(c) ? 1.35f : 1f;

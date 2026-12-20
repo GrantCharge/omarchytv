@@ -1913,7 +1913,6 @@ final class HomeV29 extends FrameLayout {
 
     private void buildTv() {
         View had = act.getCurrentFocus();
-        int hadIdx = -1;
         tvBody.removeAllViews();
         List<Source> src = host.sources();
         int cols = 4, gap = px(24);
@@ -2437,8 +2436,6 @@ final class HomeV29 extends FrameLayout {
         return true;
     }
 
-    Runnable pageListener;
-
     /** The grid sits between the bar and the dock, the navigator above the dock (or under the bar with "top"). */
     private void fitGrid() {
         int dockTop = dockTop();
@@ -2666,12 +2663,6 @@ final class HomeV29 extends FrameLayout {
 
     private static boolean fullyVisible(RecyclerView rv, View v) {
         return v.getLeft() >= 0 && v.getRight() <= rv.getWidth() && v.getTop() >= 0 && v.getBottom() <= rv.getHeight();
-    }
-
-    View focusedTile() {
-        View f = act.getCurrentFocus();
-        int z = zone(f);
-        return z == 2 || z == 3 ? f : null;
     }
 
     // ---- move mode (OK lungo → Sposta): ◀▶ (▲▼ in the grid) move the app, OK saves, Back cancels ----

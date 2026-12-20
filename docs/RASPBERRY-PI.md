@@ -4,8 +4,7 @@ A small always-on box makes OmarchyTV better in three ways: it keeps dashboards 
 sleeps, it puts an LG or Samsung TV on your tailnet, and it can run the LG/Samsung bridge next to the TV. Any Raspberry
 Pi from the 3B+ on is enough (a Pi 4 or 5 is comfortable); any small Linux box works the same.
 
-The Pi does **not** run OmarchyTV itself: the launcher is an Android TV app, and the web app is for LG webOS and
-Samsung Tizen.
+The Pi does **not** run OmarchyTV itself: the launcher is an Android TV app.
 
 ## 1. Base
 

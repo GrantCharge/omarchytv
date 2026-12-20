@@ -6,7 +6,7 @@ import java.util.Locale;
 
 /**
  * v2.14 Liftoff: what the big-screen countdown says for a build or an update (pure, no Android; mirrored by
- * webos/app/liftoff.js and checked against the same cases in LiftoffScriptTest and webos/tests/liftoff.test.js).
+ * upstream webos/app/liftoff.js and checked against the same cases in LiftoffScriptTest and upstream webos/tests/liftoff.test.js).
  * State (from omarchy-link, or the launcher's own update): {kind build|update, name, state running|ok|failed,
  * stage, elapsedS, expectedS?, pct?, code?, tail[]}.
  */
