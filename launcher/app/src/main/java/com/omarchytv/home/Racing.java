@@ -29,29 +29,32 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * "racing" home widget data: the next F1 and MotoGP sessions of the 2026 season, shown in one time zone
+ * "racing" home widget data: the next F1 and MotoGP sessions of the 2027 season, shown in one time zone
  * (Asia/Bangkok unless omarchytv.json racing.timezone says otherwise).
  *
  * Sources, both official and keyless:
- *  - MotoGP: https://api.motogp.pulselive.com/motogp/v1/events?seasonYear=2026 (the API behind motogp.com),
+ *  - MotoGP: https://api.motogp.pulselive.com/motogp/v1/events?seasonYear=2027 (the API behind motogp.com),
  *    MotoGP class only, warm-up left out.
- *  - F1: the formula1.com page of the next meeting (https://www.formula1.com/en/racing/2026/&lt;slug&gt;), which embeds
+ *  - F1: the formula1.com page of the next meeting (https://www.formula1.com/en/racing/2027/&lt;slug&gt;), which embeds
  *    its session times; formula1.com has no public season feed, so only the next meeting is re-read live.
- * assets/racing_2026.json (tools/racing_calendar.py) is the bundled snapshot of both calendars: the widget works
+ * assets/racing_2027.json is the bundled snapshot of every calendar (F1 with its pre-season test days, MotoGP,
+ * NASCAR Cup, WEC, IMSA, Supercars and IndyCar, from omarchy-motorsport's calendar.json): the widget works
  * offline and before the first fetch. Live answers go to the files dir and win over the snapshot.
  * Fetched on a background thread: every 6 h, every hour when a session starts within 48 h.
  */
 final class Racing {
 
-    static final int YEAR = 2026;
+    static final int YEAR = 2027;
     static final String F1 = "f1", MOTOGP = "motogp";
     /**
-     * 2.15 every series the widget can follow, with the label it shows: the MotoGP classes from the MotoGP API, the
-     * three NASCAR national series from NASCAR's own feed, Formula E and the WEC from their official sites. Which
-     * ones show is omarchytv.json racing.series (default f1 and motogp).
+     * 2.15 every series the widget can follow, with the label it shows. Flagship classes only (2.16: no Moto2, Moto3,
+     * NASCAR O'Reilly or Truck): MotoGP from the MotoGP API, the NASCAR Cup Series (Shane van Gisbergen races every
+     * round) from NASCAR's own feed, Formula E and the WEC from their official sites. 2.16: IMSA, Supercars and IndyCar come from the bundled snapshot only (no live feed).
+     * Which ones show is omarchytv.json racing.series (default f1 and motogp).
      */
-    static final String[][] SERIES = {{F1, "F1"}, {MOTOGP, "MotoGP"}, {"moto2", "Moto2"}, {"moto3", "Moto3"},
-            {"nascar", "NASCAR Cup"}, {"nascar2", "NASCAR O'Reilly"}, {"truck", "NASCAR Trucks"}, {"fe", "Formula E"}, {"wec", "WEC"}};
+    static final String[][] SERIES = {{F1, "F1"}, {MOTOGP, "MotoGP"},
+            {"nascar", "NASCAR Cup"}, {"fe", "Formula E"}, {"wec", "WEC"},
+            {"imsa", "IMSA"}, {"supercars", "Supercars"}, {"indycar", "IndyCar"}};
 
     static String label(String id) {
         for (String[] x : SERIES) if (x[0].equals(id)) return x[1];
@@ -229,7 +232,7 @@ final class Racing {
         }
     }
 
-    /** Running sessions win; otherwise the one starting soonest. Null when 2026 is over for both. */
+    /** Running sessions win; otherwise the one starting soonest. Null when 2027 is over for every followed series. */
     static Next soonest(List<Meeting> f1, List<Meeting> motogp, long now) {
         java.util.LinkedHashMap<String, List<Meeting>> m = new java.util.LinkedHashMap<>();
         m.put(F1, f1);
@@ -319,8 +322,8 @@ final class Racing {
         fetching = true;
         new Thread(() -> {
             try {
-                if (due.contains(MOTOGP) || due.contains("moto2") || due.contains("moto3")) quietly(() -> refreshMotoGp(c));
-                if (due.contains("nascar") || due.contains("nascar2") || due.contains("truck")) quietly(() -> refreshNascar(c));
+                if (due.contains(MOTOGP)) quietly(() -> refreshMotoGp(c));
+                if (due.contains("nascar")) quietly(() -> refreshNascar(c));
                 if (due.contains("fe")) quietly(() -> refreshFe(c));
                 if (due.contains("wec")) quietly(() -> refreshWec(c));
                 if (due.contains(F1)) quietly(() -> refreshF1(c));
@@ -357,7 +360,7 @@ final class Racing {
     }
 
     private static void refreshMotoGp(Context c) throws Exception {
-        String[][] cls = {{MOTOGP, "MGP"}, {"moto2", "MT2"}, {"moto3", "MT3"}};
+        String[][] cls = {{MOTOGP, "MGP"}};
         for (String[] k : cls) {
             JSONArray meetings = latest(MGP_API, "", body -> {
                 try {
@@ -371,7 +374,7 @@ final class Racing {
     }
 
     private static void refreshNascar(Context c) throws Exception {
-        String[][] ser = {{"nascar", "series_1"}, {"nascar2", "series_2"}, {"truck", "series_3"}};
+        String[][] ser = {{"nascar", "series_1"}};
         for (String[] k : ser) {
             JSONArray meetings = latest(NASCAR_API, "/race_list_basic.json", body -> {
                 try {
@@ -513,6 +516,7 @@ final class Racing {
         for (Session s : sessions) {
             JSONObject o = new JSONObject().put("code", s.code).put("name", s.name).put("start", iso(s.start));
             o.put("end", s.end > 0 ? iso(s.end) : JSONObject.NULL);
+            if (s.dateOnly) o.put("dateOnly", true);   // 2.16: test days stay day-only after an F1 refresh
             a.put(o);
         }
         return a;

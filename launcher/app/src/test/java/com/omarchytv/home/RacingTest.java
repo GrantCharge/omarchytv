@@ -61,22 +61,22 @@ public class RacingTest {
         List<Racing.Meeting> f1 = Racing.parse(a.getJSONArray("f1")), mgp = Racing.parse(a.getJSONArray("motogp"));
         assertTrue(f1.size() > 20);
         assertTrue(mgp.size() > 20);
-        // Saturday 7 Nov 2026, 19:25 in Thailand: São Paulo and Qatar weekends are running
-        long now = Racing.utc("2026-11-07T19:25:00+07:00");
+        // Sunday 7 Nov 2027, 19:25 in Thailand: the São Paulo race is still to come, MotoGP rests until Australia
+        long now = Racing.utc("2027-11-07T19:25:00+07:00");
         List<Racing.Meeting> f1Left = Racing.upcoming(f1, now), mgpLeft = Racing.upcoming(mgp, now);
         assertEquals("São Paulo GP", f1Left.get(0).name);
         assertEquals(4, f1Left.size());
         assertEquals("Abu Dhabi GP", f1Left.get(3).name);
-        assertEquals("Qatar GP", mgpLeft.get(0).name);
-        assertEquals(3, mgpLeft.size());
-        assertEquals("Valencia GP", mgpLeft.get(2).name);
+        assertEquals("Australia GP", mgpLeft.get(0).name);
+        assertEquals(2, mgpLeft.size());
+        assertEquals("Valencia GP", mgpLeft.get(1).name);
         for (Racing.Meeting m : f1Left) assertEquals("RACE", Racing.race(m).code);
-        // the bar counts down to the soonest session: MotoGP Qatar FP2 is earlier than F1 FP3 in Brazil
+        // the bar counts down to the soonest session: the F1 race in Brazil
         Racing.Next n = Racing.soonest(f1, mgp, now);
         assertNotNull(n);
         assertTrue(n.session.start >= now || n.session.live(now));
-        // after Abu Dhabi and Valencia, 2026 is over
-        long after = Racing.utc("2026-12-31T00:00:00Z");
+        // after Abu Dhabi and Valencia, 2027 is over
+        long after = Racing.utc("2027-12-31T00:00:00Z");
         assertTrue(Racing.upcoming(f1, after).isEmpty());
         assertNull(Racing.soonest(f1, mgp, after));
     }
@@ -192,7 +192,9 @@ public class RacingTest {
 
     @Test
     public void everySeriesHasALabelAndUnknownOnesAreRefused() {
-        assertTrue(Racing.SERIES.length >= 9);
+        assertEquals(8, Racing.SERIES.length);
+        // 2.16: flagship classes only
+        for (String gone : new String[]{"moto2", "moto3", "nascar2", "truck"}) assertFalse(Racing.known(gone));
         for (String[] s : Racing.SERIES) assertTrue(Racing.known(s[0]) && !Racing.label(s[0]).isEmpty());
         assertFalse(Racing.known("drag-racing"));
         assertEquals("NASCAR Cup", Racing.label("nascar"));

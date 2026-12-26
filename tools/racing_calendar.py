@@ -1,7 +1,11 @@
 #!/usr/bin/env python3
 """
-Build launcher/app/src/main/assets/racing_2026.json, the bundled F1 + MotoGP 2026 session calendar the
+Refresh the F1 and MotoGP parts of launcher/app/src/main/assets/racing_2027.json, the bundled 2027 calendar the
 Android launcher's "racing" home widget (Racing.java) falls back to when the TV cannot reach the sources.
+
+Only "f1" and "motogp" are rewritten. Every other series in the file (NASCAR Cup, WEC, IMSA, Supercars, IndyCar)
+comes from omarchy-motorsport's calendar.json and is kept as it is, and so are F1 meetings this script does not
+read (the pre-season test days).
 
 Sources (both official, no key):
   F1     https://www.formula1.com/en/racing/2026/<slug>   (each race page embeds its session times)
@@ -17,7 +21,7 @@ import re
 import sys
 import urllib.request
 
-YEAR = 2026
+YEAR = 2027
 UA = "Mozilla/5.0 (X11; Linux x86_64) OmarchyTV-racing-calendar"
 OUT = os.path.join(os.path.dirname(__file__), "..", "launcher", "app", "src", "main", "assets", "racing_%d.json" % YEAR)
 
@@ -145,22 +149,30 @@ def motogp():
 
 
 def main():
-    data = {
-        "year": YEAR,
-        "generated": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "sources": {
-            "f1": "https://www.formula1.com/en/racing/%d" % YEAR,
-            "motogp": "https://www.motogp.com/en/calendar (api.motogp.pulselive.com)",
-        },
-        "f1": f1(),
-        "motogp": motogp(),
-    }
+    try:
+        with open(OUT, encoding="utf-8") as fh:
+            data = json.load(fh)
+    except (OSError, ValueError):
+        data = {}
+    if data.get("year") != YEAR:
+        data = {}
+    new_f1 = f1()
+    seen = {m.get("slug") for m in new_f1}
+    # keep meetings the script does not read, such as pre-season testing
+    kept = [m for m in data.get("f1", []) if m.get("slug") not in seen]
+    data["year"] = YEAR
+    data["generated"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    sources = data.get("sources", {})
+    sources["f1"] = "https://www.formula1.com/en/racing/%d" % YEAR
+    sources["motogp"] = "https://www.motogp.com/en/calendar (api.motogp.pulselive.com)"
+    data["sources"] = sources
+    data["f1"] = sorted(kept + new_f1, key=lambda m: m["sessions"][0]["start"] if m.get("sessions") else "")
+    data["motogp"] = motogp()
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
     with open(OUT, "w", encoding="utf-8") as fh:
         json.dump(data, fh, ensure_ascii=False, indent=1)
         fh.write("\n")
     print("wrote %s: %d F1 meetings, %d MotoGP meetings" % (os.path.normpath(OUT), len(data["f1"]), len(data["motogp"])))
-
 
 if __name__ == "__main__":
     main()

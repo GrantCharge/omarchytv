@@ -12,7 +12,7 @@ Official Synchronized Repositories: **[GitHub (`github.com/piermark/omarchytv`)]
 > - **Plane radar** (Android TV): a full-screen live map of the planes around the TV, a radar box at the top left of Home (`homeWidgets.radar`), and a radar screensaver (Settings > Screensaver > Logo > Plane radar). Ranges from 25 to 500 nm, flight cards with flight number, type, route bar, arrival time and altitudes, and aircraft photos from [Planespotters.net](https://www.planespotters.net).
 > - **OpenSky** as a second plane feed, with sign-in from the launcher (one read a minute).
 > - **Pulse screensaver tweaks**: the planes panel full time at 200 nm (nearest five), no earthquakes panel, racing at the bottom of the right column, the Omarchy releases panel off by default.
-> - **Home widgets**: a racing widget (the remaining 2026 F1 and MotoGP weekends in one time zone), AI credits next to the weather, and a weather card with a sunrise/sunset arc and the moon phase at night.
+> - **Home widgets**: a racing widget (the 2027 F1 with pre-season testing, MotoGP, NASCAR Cup, WEC, IMSA, Supercars and IndyCar weekends in one time zone), AI credits next to the weather, and a weather card with a sunrise/sunset arc and the moon phase at night.
 > - **AirPods**: one-press AirPods Pro connect on the home bar, with the AirPods' real name as the label.
 > - **Cloud dev build**: the [Dev APK](.github/workflows/dev-apk.yml) workflow builds the dev copy (`com.omarchytv.home.dev`) on GitHub Actions, signed with a fixed debug key, so it installs over itself without an uninstall. Run it from the Actions tab, download the `omarchytv-dev-apk` artifact, and install it with `adb install -r`.
 

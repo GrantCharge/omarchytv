@@ -1,0 +1,2563 @@
+{
+ "year": 2027,
+ "generated": "2026-12-26T11:55:43Z",
+ "sources": {
+  "f1": "https://www.formula1.com/en/racing/2027",
+  "motogp": "https://www.motogp.com/en/calendar (api.motogp.pulselive.com); weekends without a session timetable yet are dates only",
+  "nascar": "https://cf.nascar.com/cacher/2027/race_list_basic.json (series_1, Cup)",
+  "wec": "https://www.fiawec.com/en/news/fia-wec-reveals-nine-round-2027-calendar-as-series-expands/13598 (provisional, dates only)",
+  "imsa": "https://www.imsa.com/2027/schedule (provisional, dates only)",
+  "supercars": "https://en.wikipedia.org/wiki/2027_Supercars_Championship (provisional, dates only, last day of each event)",
+  "indycar": "https://en.wikipedia.org/wiki/2027_IndyCar_Series (provisional race start times)"
+ },
+ "f1": [
+  {
+   "slug": "pre-season-testing",
+   "name": "Pre-Season Testing",
+   "official": "FORMULA 1 ARAMCO PRE-SEASON TESTING 2027",
+   "sessions": [
+    {
+     "code": "T1",
+     "name": "Day 1",
+     "start": "2027-02-24T00:00:00Z",
+     "end": "2027-02-25T00:00:00Z",
+     "dateOnly": true
+    },
+    {
+     "code": "T2",
+     "name": "Day 2",
+     "start": "2027-02-25T00:00:00Z",
+     "end": "2027-02-26T00:00:00Z",
+     "dateOnly": true
+    },
+    {
+     "code": "T3",
+     "name": "Day 3",
+     "start": "2027-02-26T00:00:00Z",
+     "end": "2027-02-27T00:00:00Z",
+     "dateOnly": true
+    },
+    {
+     "code": "T4",
+     "name": "Day 4",
+     "start": "2027-02-27T00:00:00Z",
+     "end": "2027-02-28T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "bahrain",
+   "name": "Bahrain GP",
+   "official": "FORMULA 1 GULF AIR BAHRAIN GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-03-12T11:30:00Z",
+     "end": "2027-03-12T12:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-03-12T15:30:00Z",
+     "end": "2027-03-12T16:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-03-13T12:00:00Z",
+     "end": "2027-03-13T13:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-03-13T16:00:00Z",
+     "end": "2027-03-13T17:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-03-14T15:00:00Z",
+     "end": "2027-03-14T17:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "saudi-arabia",
+   "name": "Saudi Arabian GP",
+   "official": "FORMULA 1 STC SAUDI ARABIAN GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-03-19T13:30:00Z",
+     "end": "2027-03-19T14:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-03-19T17:00:00Z",
+     "end": "2027-03-19T18:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-03-20T13:30:00Z",
+     "end": "2027-03-20T14:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-03-20T17:00:00Z",
+     "end": "2027-03-20T18:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-03-21T18:00:00Z",
+     "end": "2027-03-21T20:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "australia",
+   "name": "Australian GP",
+   "official": "FORMULA 1 MOËT \\u0026 CHANDON AUSTRALIAN GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-04-02T01:30:00Z",
+     "end": "2027-04-02T02:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-04-02T05:30:00Z",
+     "end": "2027-04-02T06:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-04-03T01:00:00Z",
+     "end": "2027-04-03T02:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-04-03T05:00:00Z",
+     "end": "2027-04-03T06:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-04-04T05:00:00Z",
+     "end": "2027-04-04T07:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "japan",
+   "name": "Japanese GP",
+   "official": "FORMULA 1 LENOVO JAPANESE GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-04-09T02:30:00Z",
+     "end": "2027-04-09T03:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-04-09T06:30:00Z",
+     "end": "2027-04-09T07:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-04-10T02:00:00Z",
+     "end": "2027-04-10T03:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-04-10T06:00:00Z",
+     "end": "2027-04-10T07:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-04-11T06:00:00Z",
+     "end": "2027-04-11T08:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "china",
+   "name": "Chinese GP",
+   "official": "FORMULA 1 HEINEKEN CHINESE GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-04-16T05:30:00Z",
+     "end": "2027-04-16T06:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-04-16T09:00:00Z",
+     "end": "2027-04-16T10:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-04-17T04:30:00Z",
+     "end": "2027-04-17T05:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-04-17T08:00:00Z",
+     "end": "2027-04-17T09:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-04-18T07:00:00Z",
+     "end": "2027-04-18T09:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "miami",
+   "name": "Miami GP",
+   "official": "FORMULA 1 HARD ROCK MIAMI GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-04-30T17:30:00Z",
+     "end": "2027-04-30T18:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-04-30T21:00:00Z",
+     "end": "2027-04-30T22:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-05-01T16:30:00Z",
+     "end": "2027-05-01T17:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-05-01T20:00:00Z",
+     "end": "2027-05-01T21:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-05-02T20:00:00Z",
+     "end": "2027-05-02T22:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "canada",
+   "name": "Canadian GP",
+   "official": "FORMULA 1 AWS GRAND PRIX DU CANADA 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-05-21T16:30:00Z",
+     "end": "2027-05-21T17:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-05-21T20:30:00Z",
+     "end": "2027-05-21T21:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-05-22T16:00:00Z",
+     "end": "2027-05-22T17:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-05-22T20:00:00Z",
+     "end": "2027-05-22T21:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-05-23T19:00:00Z",
+     "end": "2027-05-23T21:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "monaco",
+   "name": "Monaco GP",
+   "official": "FORMULA 1 LOUIS VUITTON GRAND PRIX DE MONACO 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-06-04T10:30:00Z",
+     "end": "2027-06-04T11:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-06-04T14:30:00Z",
+     "end": "2027-06-04T15:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-06-05T10:00:00Z",
+     "end": "2027-06-05T11:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-06-05T14:00:00Z",
+     "end": "2027-06-05T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-06-06T13:00:00Z",
+     "end": "2027-06-06T15:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "portugal",
+   "name": "Portuguese GP",
+   "official": "FORMULA 1 MSC CRUISES GRANDE PRÉMIO DE PORTUGAL 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-06-18T12:30:00Z",
+     "end": "2027-06-18T13:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-06-18T16:00:00Z",
+     "end": "2027-06-18T17:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-06-19T11:30:00Z",
+     "end": "2027-06-19T12:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-06-19T15:00:00Z",
+     "end": "2027-06-19T16:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-06-20T14:00:00Z",
+     "end": "2027-06-20T16:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "great-britain",
+   "name": "British GP",
+   "official": "FORMULA 1 TAG HEUER BRITISH GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-07-02T11:30:00Z",
+     "end": "2027-07-02T12:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-07-02T15:30:00Z",
+     "end": "2027-07-02T16:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-07-03T11:00:00Z",
+     "end": "2027-07-03T12:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-07-03T15:00:00Z",
+     "end": "2027-07-03T16:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-07-04T14:00:00Z",
+     "end": "2027-07-04T16:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "austria",
+   "name": "Austrian GP",
+   "official": "FORMULA 1 QATAR AIRWAYS AUSTRIAN GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-07-09T11:30:00Z",
+     "end": "2027-07-09T12:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-07-09T15:00:00Z",
+     "end": "2027-07-09T16:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-07-10T10:30:00Z",
+     "end": "2027-07-10T11:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-07-10T14:00:00Z",
+     "end": "2027-07-10T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-07-11T13:00:00Z",
+     "end": "2027-07-11T15:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "belgium",
+   "name": "Belgian GP",
+   "official": "FORMULA 1 MSC CRUISES BELGIAN GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-07-23T11:30:00Z",
+     "end": "2027-07-23T12:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-07-23T15:00:00Z",
+     "end": "2027-07-23T16:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-07-24T10:30:00Z",
+     "end": "2027-07-24T11:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-07-24T14:00:00Z",
+     "end": "2027-07-24T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-07-25T13:00:00Z",
+     "end": "2027-07-25T15:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "hungary",
+   "name": "Hungarian GP",
+   "official": "FORMULA 1 ARAMCO HUNGARIAN GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-07-30T11:30:00Z",
+     "end": "2027-07-30T12:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-07-30T15:00:00Z",
+     "end": "2027-07-30T16:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-07-31T10:30:00Z",
+     "end": "2027-07-31T11:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-07-31T14:00:00Z",
+     "end": "2027-07-31T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-08-01T13:00:00Z",
+     "end": "2027-08-01T15:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "italy",
+   "name": "Italian GP",
+   "official": "FORMULA 1 PIRELLI GRAN PREMIO D'ITALIA 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-09-03T10:30:00Z",
+     "end": "2027-09-03T11:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-09-03T14:30:00Z",
+     "end": "2027-09-03T15:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-09-04T10:00:00Z",
+     "end": "2027-09-04T11:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-09-04T14:00:00Z",
+     "end": "2027-09-04T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-09-05T13:00:00Z",
+     "end": "2027-09-05T15:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "spain",
+   "name": "Spanish GP",
+   "official": "FORMULA 1 LENOVO GRAN PREMIO DE ESPAÑA  2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-09-10T11:30:00Z",
+     "end": "2027-09-10T12:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-09-10T15:00:00Z",
+     "end": "2027-09-10T16:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-09-11T10:30:00Z",
+     "end": "2027-09-11T11:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-09-11T14:00:00Z",
+     "end": "2027-09-11T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-09-12T13:00:00Z",
+     "end": "2027-09-12T15:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "azerbaijan",
+   "name": "Azerbaijan GP",
+   "official": "FORMULA 1 QATAR AIRWAYS AZERBAIJAN GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-09-24T08:30:00Z",
+     "end": "2027-09-24T09:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-09-24T12:00:00Z",
+     "end": "2027-09-24T13:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-09-25T08:30:00Z",
+     "end": "2027-09-25T09:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-09-25T12:00:00Z",
+     "end": "2027-09-25T13:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-09-26T11:00:00Z",
+     "end": "2027-09-26T13:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "turkey",
+   "name": "Turkish GP",
+   "official": "FORMULA 1 MSC CRUISES TURKISH GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-10-01T10:30:00Z",
+     "end": "2027-10-01T11:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-10-01T14:00:00Z",
+     "end": "2027-10-01T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-10-02T09:30:00Z",
+     "end": "2027-10-02T10:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-10-02T13:00:00Z",
+     "end": "2027-10-02T14:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-10-03T12:00:00Z",
+     "end": "2027-10-03T14:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "singapore",
+   "name": "Singapore GP",
+   "official": "FORMULA 1 SINGAPORE AIRLINES SINGAPORE GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-10-08T09:30:00Z",
+     "end": "2027-10-08T10:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-10-08T13:00:00Z",
+     "end": "2027-10-08T14:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-10-09T09:30:00Z",
+     "end": "2027-10-09T10:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-10-09T13:00:00Z",
+     "end": "2027-10-09T14:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-10-10T12:00:00Z",
+     "end": "2027-10-10T14:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "united-states",
+   "name": "United States GP",
+   "official": "FORMULA 1 PIRELLI UNITED STATES GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-10-22T17:30:00Z",
+     "end": "2027-10-22T18:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-10-22T21:00:00Z",
+     "end": "2027-10-22T22:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-10-23T17:30:00Z",
+     "end": "2027-10-23T18:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-10-23T21:00:00Z",
+     "end": "2027-10-23T22:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-10-24T20:00:00Z",
+     "end": "2027-10-24T22:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "mexico",
+   "name": "Mexican GP",
+   "official": "FORMULA 1 GRAN PREMIO DE LA CIUDAD DE MÉXICO 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-10-29T17:30:00Z",
+     "end": "2027-10-29T18:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-10-29T21:00:00Z",
+     "end": "2027-10-29T21:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-10-30T17:30:00Z",
+     "end": "2027-10-30T18:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-10-30T21:00:00Z",
+     "end": "2027-10-30T22:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-10-31T20:00:00Z",
+     "end": "2027-10-31T22:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "brazil",
+   "name": "São Paulo GP",
+   "official": "FORMULA 1 HEINEKEN GRANDE PRÊMIO DE SÃO PAULO 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-11-05T14:30:00Z",
+     "end": "2027-11-05T15:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-11-05T18:30:00Z",
+     "end": "2027-11-05T19:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-11-06T14:00:00Z",
+     "end": "2027-11-06T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-11-06T18:00:00Z",
+     "end": "2027-11-06T19:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-11-07T17:00:00Z",
+     "end": "2027-11-07T19:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "las-vegas",
+   "name": "Las Vegas GP",
+   "official": "FORMULA 1 HEINEKEN LAS VEGAS GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-11-19T00:30:00Z",
+     "end": "2027-11-19T01:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP2",
+     "name": "Practice 2",
+     "start": "2027-11-19T04:00:00Z",
+     "end": "2027-11-19T05:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "FP3",
+     "name": "Practice 3",
+     "start": "2027-11-20T00:30:00Z",
+     "end": "2027-11-20T01:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-11-20T04:00:00Z",
+     "end": "2027-11-20T05:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-11-21T04:00:00Z",
+     "end": "2027-11-21T06:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "qatar",
+   "name": "Qatar GP",
+   "official": "FORMULA 1 QATAR AIRWAYS QATAR GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-12-03T13:30:00Z",
+     "end": "2027-12-03T14:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-12-03T17:30:00Z",
+     "end": "2027-12-03T18:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-12-04T14:00:00Z",
+     "end": "2027-12-04T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-12-04T18:00:00Z",
+     "end": "2027-12-04T19:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-12-05T16:00:00Z",
+     "end": "2027-12-05T18:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  },
+  {
+   "slug": "united-arab-emirates",
+   "name": "Abu Dhabi GP",
+   "official": "FORMULA 1 ETIHAD AIRWAYS ABU DHABI GRAND PRIX 2027",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Practice 1",
+     "start": "2027-12-10T09:30:00Z",
+     "end": "2027-12-10T10:30:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SQ",
+     "name": "Sprint Qualifying",
+     "start": "2027-12-10T13:30:00Z",
+     "end": "2027-12-10T14:14:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "SPR",
+     "name": "Sprint",
+     "start": "2027-12-11T10:00:00Z",
+     "end": "2027-12-11T11:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "QUALI",
+     "name": "Qualifying",
+     "start": "2027-12-11T14:00:00Z",
+     "end": "2027-12-11T15:00:00Z",
+     "state": "upcoming"
+    },
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-12-12T13:00:00Z",
+     "end": "2027-12-12T15:00:00Z",
+     "state": "upcoming"
+    }
+   ]
+  }
+ ],
+ "motogp": [
+  {
+   "slug": "8ab8c4e8-5069-499c-a330-42176595b117",
+   "name": "Thailand GP",
+   "sessions": [
+    {
+     "code": "FP1",
+     "name": "Free Practice 1",
+     "start": "2027-03-05T05:00:00Z",
+     "end": "2027-03-05T05:45:00Z"
+    },
+    {
+     "code": "FP2",
+     "name": "Free Practice 2",
+     "start": "2027-03-05T08:15:00Z",
+     "end": "2027-03-05T08:45:00Z"
+    },
+    {
+     "code": "Q1",
+     "name": "Qualifying 1",
+     "start": "2027-03-06T05:00:00Z",
+     "end": "2027-03-06T05:15:00Z"
+    },
+    {
+     "code": "Q2",
+     "name": "Qualifying 2",
+     "start": "2027-03-06T05:25:00Z",
+     "end": "2027-03-06T05:40:00Z"
+    },
+    {
+     "code": "SPR",
+     "name": "Tissot Sprint",
+     "start": "2027-03-06T09:00:00Z",
+     "end": null
+    },
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-03-07T08:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "e1d60873-b02b-4f4b-bb8c-a7a6c5636d46",
+   "name": "Qatar GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-03-14T00:00:00Z",
+     "end": "2027-03-15T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "bf5f3555-1a6a-4f3c-9855-eaaeaae5dec0",
+   "name": "Brazil GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-04-04T00:00:00Z",
+     "end": "2027-04-05T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "c10a7ebf-311d-4ad4-9e70-5cdedb820d0e",
+   "name": "Argentina GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-04-11T00:00:00Z",
+     "end": "2027-04-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "40e6cf1f-72ea-4d93-8e47-3bfbdbcb7482",
+   "name": "United States GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-04-25T00:00:00Z",
+     "end": "2027-04-26T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "a86a970e-bcb1-4f61-a401-6a1d440537a3",
+   "name": "Spain GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-05-09T00:00:00Z",
+     "end": "2027-05-10T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "4a935298-8a46-4435-9bdb-2a6e0dfac50b",
+   "name": "France GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-05-16T00:00:00Z",
+     "end": "2027-05-17T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "2dc1370c-ddde-46ad-aae0-556f6660b015",
+   "name": "Italy GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-05-30T00:00:00Z",
+     "end": "2027-05-31T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "87010858-4f81-4546-9cfb-2bc0684cc849",
+   "name": "Catalonia GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-06-13T00:00:00Z",
+     "end": "2027-06-14T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "42712efa-4a99-4af3-8869-66197fc5248c",
+   "name": "Netherlands GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-06-27T00:00:00Z",
+     "end": "2027-06-28T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5c4fc7f1-eeca-4f47-b6ef-9187d17da865",
+   "name": "Germany GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-07-11T00:00:00Z",
+     "end": "2027-07-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "519574ff-f733-4630-bbc8-5c8ae7040d16",
+   "name": "Czechia GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-07-18T00:00:00Z",
+     "end": "2027-07-19T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "adb67418-cf62-4369-b074-e998c2e0d951",
+   "name": "Great Britain GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-08-15T00:00:00Z",
+     "end": "2027-08-16T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "4cbd9219-9732-4f03-9a45-e3dac1d669f4",
+   "name": "Austria GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-08-29T00:00:00Z",
+     "end": "2027-08-30T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "4e69f9e9-fb52-4549-ac1e-1177500d33f8",
+   "name": "San Marino And The Rimini Riviera GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-09-12T00:00:00Z",
+     "end": "2027-09-13T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "f119aae5-3e39-4cf3-9801-9fdec5b5c651",
+   "name": "Aragon GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-09-19T00:00:00Z",
+     "end": "2027-09-20T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "211e69f0-b521-4df4-95c8-7f890b878a2b",
+   "name": "Portugal GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-10-03T00:00:00Z",
+     "end": "2027-10-04T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "8a664b84-83d8-4eee-9425-e2e9f8af4da5",
+   "name": "Japan GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-10-17T00:00:00Z",
+     "end": "2027-10-18T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "440d38d4-f8db-41fc-810d-a0eb6edcbe7f",
+   "name": "Malaysia GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-10-24T00:00:00Z",
+     "end": "2027-10-25T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5eabdb09-9562-48c5-b570-95f45340662c",
+   "name": "Indonesia GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-10-31T00:00:00Z",
+     "end": "2027-11-01T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "de1c5927-dde4-4b23-ae70-7e2ab9320bf7",
+   "name": "Australia GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-11-14T00:00:00Z",
+     "end": "2027-11-15T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "196eecc2-c3c7-41d5-a472-fbe01d8515bb",
+   "name": "Valencia GP",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Grand Prix",
+     "start": "2027-11-28T00:00:00Z",
+     "end": "2027-11-29T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  }
+ ],
+ "nascar": [
+  {
+   "slug": "5697",
+   "name": "Daytona International Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Wheatley Vodka Clash",
+     "start": "2027-02-13T00:00:00Z",
+     "end": "2027-02-14T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5698",
+   "name": "Daytona International Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Duel 1 at DAYTONA",
+     "start": "2027-02-18T00:00:00Z",
+     "end": "2027-02-19T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5699",
+   "name": "Daytona International Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Duel 2 at DAYTONA",
+     "start": "2027-02-18T00:00:00Z",
+     "end": "2027-02-19T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5700",
+   "name": "Daytona International Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "DAYTONA 500",
+     "start": "2027-02-21T00:00:00Z",
+     "end": "2027-02-22T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5701",
+   "name": "Atlanta Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Atlanta",
+     "start": "2027-02-28T00:00:00Z",
+     "end": "2027-03-01T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5702",
+   "name": "Circuit of The Americas",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at COTA",
+     "start": "2027-03-07T00:00:00Z",
+     "end": "2027-03-08T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5703",
+   "name": "Phoenix Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Straight Talk Wireless 500",
+     "start": "2027-03-14T00:00:00Z",
+     "end": "2027-03-15T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5704",
+   "name": "Las Vegas Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Pennzoil 400",
+     "start": "2027-03-21T00:00:00Z",
+     "end": "2027-03-22T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5705",
+   "name": "Darlington Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Goodyear 400",
+     "start": "2027-04-04T00:00:00Z",
+     "end": "2027-04-05T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5707",
+   "name": "Bristol Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Food City 500",
+     "start": "2027-04-11T00:00:00Z",
+     "end": "2027-04-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5706",
+   "name": "Martinsville Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Martinsville",
+     "start": "2027-04-18T00:00:00Z",
+     "end": "2027-04-19T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5709",
+   "name": "Talladega Superspeedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NSCAR Cup Series Race at Talladega",
+     "start": "2027-04-25T00:00:00Z",
+     "end": "2027-04-26T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5710",
+   "name": "Texas Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Texas",
+     "start": "2027-05-02T00:00:00Z",
+     "end": "2027-05-03T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5708",
+   "name": "Kansas Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Kansas",
+     "start": "2027-05-09T00:00:00Z",
+     "end": "2027-05-10T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5712",
+   "name": "Dover Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "ECOSAVE 400",
+     "start": "2027-05-16T00:00:00Z",
+     "end": "2027-05-17T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5721",
+   "name": "North Wilkesboro Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series All-Star Race",
+     "start": "2027-05-23T00:00:00Z",
+     "end": "2027-05-24T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5713",
+   "name": "Charlotte Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Coca-Cola 600",
+     "start": "2027-05-30T00:00:00Z",
+     "end": "2027-05-31T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5714",
+   "name": "Nashville Superspeedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Cracker Barrel 400",
+     "start": "2027-06-06T00:00:00Z",
+     "end": "2027-06-07T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5716",
+   "name": "Pocono Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Pocono",
+     "start": "2027-06-13T00:00:00Z",
+     "end": "2027-06-14T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5715",
+   "name": "Michigan International Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Firekeepers Casino 400",
+     "start": "2027-06-20T00:00:00Z",
+     "end": "2027-06-21T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5719",
+   "name": "Chicagoland Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "eero 400",
+     "start": "2027-06-27T00:00:00Z",
+     "end": "2027-06-28T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5723",
+   "name": "Iowa Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Iowa Corn 350 Powered by Ethanol",
+     "start": "2027-07-04T00:00:00Z",
+     "end": "2027-07-05T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5718",
+   "name": "Sonoma Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Toyota / Save Mart 350",
+     "start": "2027-07-11T00:00:00Z",
+     "end": "2027-07-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5720",
+   "name": "Atlanta Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Atlanta",
+     "start": "2027-07-18T00:00:00Z",
+     "end": "2027-07-19T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5722",
+   "name": "Indianapolis Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Indianapolis",
+     "start": "2027-07-25T00:00:00Z",
+     "end": "2027-07-26T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5717",
+   "name": "San Diego Street Course",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Anduril 250 Race the Base",
+     "start": "2027-08-01T00:00:00Z",
+     "end": "2027-08-02T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5729",
+   "name": "Bristol Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Bristol Night Race",
+     "start": "2027-08-14T00:00:00Z",
+     "end": "2027-08-15T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5728",
+   "name": "World Wide Technology Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at WWTR",
+     "start": "2027-08-22T00:00:00Z",
+     "end": "2027-08-23T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5726",
+   "name": "Daytona International Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Coke Zero Sugar 400",
+     "start": "2027-08-28T00:00:00Z",
+     "end": "2027-08-29T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5727",
+   "name": "Darlington Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Cook Out Southern 500",
+     "start": "2027-09-05T00:00:00Z",
+     "end": "2027-09-06T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5724",
+   "name": "Richmond Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Cook Out 400",
+     "start": "2027-09-11T00:00:00Z",
+     "end": "2027-09-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5711",
+   "name": "Watkins Glen International",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Busch Light at The Glen",
+     "start": "2027-09-19T00:00:00Z",
+     "end": "2027-09-20T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5725",
+   "name": "New Hampshire Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at New Hampshire",
+     "start": "2027-09-26T00:00:00Z",
+     "end": "2027-09-27T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5730",
+   "name": "Kansas Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Hollywood Casino 400",
+     "start": "2027-10-03T00:00:00Z",
+     "end": "2027-10-04T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5731",
+   "name": "Las Vegas Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "South Point 400",
+     "start": "2027-10-10T00:00:00Z",
+     "end": "2027-10-11T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5732",
+   "name": "Charlotte Motor Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Bank of America 400",
+     "start": "2027-10-17T00:00:00Z",
+     "end": "2027-10-18T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5733",
+   "name": "Phoenix Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Phoenix",
+     "start": "2027-10-24T00:00:00Z",
+     "end": "2027-10-25T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5734",
+   "name": "Talladega Superspeedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Talladega",
+     "start": "2027-10-31T00:00:00Z",
+     "end": "2027-11-01T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5735",
+   "name": "Martinsville Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Race at Martinsville",
+     "start": "2027-11-07T00:00:00Z",
+     "end": "2027-11-08T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "5736",
+   "name": "Homestead-Miami Speedway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "NASCAR Cup Series Championship Race",
+     "start": "2027-11-14T00:00:00Z",
+     "end": "2027-11-15T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  }
+ ],
+ "wec": [
+  {
+   "slug": "qatar",
+   "name": "Qatar 1812km",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Qatar 1812km",
+     "start": "2027-03-27T00:00:00Z",
+     "end": "2027-03-28T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "imola",
+   "name": "6 Hours of Imola",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "6 Hours of Imola",
+     "start": "2027-04-11T00:00:00Z",
+     "end": "2027-04-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "silverstone",
+   "name": "6 Hours of Silverstone",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "6 Hours of Silverstone",
+     "start": "2027-04-25T00:00:00Z",
+     "end": "2027-04-26T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "spa",
+   "name": "6 Hours of Spa",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "6 Hours of Spa",
+     "start": "2027-05-15T00:00:00Z",
+     "end": "2027-05-16T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "le-mans",
+   "name": "24 Hours of Le Mans",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "24 Hours of Le Mans",
+     "start": "2027-06-12T00:00:00Z",
+     "end": "2027-06-13T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "sao-paulo",
+   "name": "6 Hours of São Paulo",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "6 Hours of São Paulo",
+     "start": "2027-07-11T00:00:00Z",
+     "end": "2027-07-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "lone-star",
+   "name": "Lone Star Le Mans",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Lone Star Le Mans",
+     "start": "2027-09-12T00:00:00Z",
+     "end": "2027-09-13T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "fuji",
+   "name": "6 Hours of Fuji",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "6 Hours of Fuji",
+     "start": "2027-09-26T00:00:00Z",
+     "end": "2027-09-27T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "bahrain",
+   "name": "8 Hours of Bahrain",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "8 Hours of Bahrain",
+     "start": "2027-11-06T00:00:00Z",
+     "end": "2027-11-07T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  }
+ ],
+ "imsa": [
+  {
+   "slug": "daytona",
+   "name": "Rolex 24 at Daytona",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Rolex 24 at Daytona",
+     "start": "2027-01-30T00:00:00Z",
+     "end": "2027-01-31T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "sebring",
+   "name": "12 Hours of Sebring",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "12 Hours of Sebring",
+     "start": "2027-03-20T00:00:00Z",
+     "end": "2027-03-21T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "long-beach",
+   "name": "Long Beach",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Long Beach",
+     "start": "2027-04-17T00:00:00Z",
+     "end": "2027-04-18T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "laguna-seca",
+   "name": "Laguna Seca",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Laguna Seca",
+     "start": "2027-05-02T00:00:00Z",
+     "end": "2027-05-03T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "detroit",
+   "name": "Detroit",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Detroit",
+     "start": "2027-06-05T00:00:00Z",
+     "end": "2027-06-06T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "watkins-glen",
+   "name": "Six Hours of The Glen",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Six Hours of The Glen",
+     "start": "2027-06-27T00:00:00Z",
+     "end": "2027-06-28T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "ctmp",
+   "name": "Canadian Tire Motorsport Park",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Canadian Tire Motorsport Park",
+     "start": "2027-07-11T00:00:00Z",
+     "end": "2027-07-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "road-america",
+   "name": "Road America",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Road America",
+     "start": "2027-08-08T00:00:00Z",
+     "end": "2027-08-09T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "vir",
+   "name": "VIRginia International Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "VIRginia International Raceway",
+     "start": "2027-08-22T00:00:00Z",
+     "end": "2027-08-23T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "indianapolis",
+   "name": "Indianapolis",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Indianapolis",
+     "start": "2027-09-19T00:00:00Z",
+     "end": "2027-09-20T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "road-atlanta",
+   "name": "Petit Le Mans",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Petit Le Mans",
+     "start": "2027-10-09T00:00:00Z",
+     "end": "2027-10-10T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  }
+ ],
+ "supercars": [
+  {
+   "slug": "sydney",
+   "name": "Sydney",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-02-28T00:00:00Z",
+     "end": "2027-03-01T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "tasmania",
+   "name": "Tasmania",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-03-14T00:00:00Z",
+     "end": "2027-03-15T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "melbourne",
+   "name": "Melbourne",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-04-04T00:00:00Z",
+     "end": "2027-04-05T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "christchurch",
+   "name": "Christchurch",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-05-09T00:00:00Z",
+     "end": "2027-05-10T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "taupo",
+   "name": "Taupō",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-05-16T00:00:00Z",
+     "end": "2027-05-17T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "darwin",
+   "name": "Darwin",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-06-20T00:00:00Z",
+     "end": "2027-06-21T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "townsville",
+   "name": "Townsville",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-07-11T00:00:00Z",
+     "end": "2027-07-12T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "perth",
+   "name": "Perth",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-08-08T00:00:00Z",
+     "end": "2027-08-09T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "sandown",
+   "name": "Sandown 500",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-08-29T00:00:00Z",
+     "end": "2027-08-30T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "the-bend",
+   "name": "The Bend 500",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-09-19T00:00:00Z",
+     "end": "2027-09-20T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "bathurst",
+   "name": "Bathurst 1000",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-10-10T00:00:00Z",
+     "end": "2027-10-11T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "gold-coast",
+   "name": "Gold Coast 500",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-10-24T00:00:00Z",
+     "end": "2027-10-25T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "phillip-island",
+   "name": "Phillip Island 500",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-11-07T00:00:00Z",
+     "end": "2027-11-08T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  },
+  {
+   "slug": "adelaide",
+   "name": "Adelaide Grand Final",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-11-28T00:00:00Z",
+     "end": "2027-11-29T00:00:00Z",
+     "dateOnly": true
+    }
+   ]
+  }
+ ],
+ "indycar": [
+  {
+   "slug": "st-petersburg",
+   "name": "St. Petersburg",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-03-07T17:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "phoenix",
+   "name": "Phoenix",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-03-14T01:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "arlington",
+   "name": "Arlington",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-03-21T16:30:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "barber",
+   "name": "Barber",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-04-04T17:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "long-beach",
+   "name": "Long Beach",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-04-18T21:30:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "kansas",
+   "name": "Kansas",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-05-08T19:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "ims-road",
+   "name": "Indianapolis Road Course",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-05-15T18:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "indy-500",
+   "name": "Indianapolis 500",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-05-30T14:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "detroit",
+   "name": "Detroit",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-06-06T16:30:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "gateway",
+   "name": "WWT Raceway",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-06-14T00:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "road-america",
+   "name": "Road America",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-06-27T18:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "mid-ohio",
+   "name": "Mid-Ohio",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-07-04T17:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "barcelona",
+   "name": "Barcelona",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-07-18T15:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "portland",
+   "name": "Portland",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-08-01T18:30:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "markham",
+   "name": "Markham",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-08-15T16:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "milwaukee-1",
+   "name": "Milwaukee Race 1",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-08-28T19:30:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "milwaukee-2",
+   "name": "Milwaukee Race 2",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-08-29T17:00:00Z",
+     "end": null
+    }
+   ]
+  },
+  {
+   "slug": "laguna-seca",
+   "name": "Laguna Seca",
+   "sessions": [
+    {
+     "code": "RACE",
+     "name": "Race",
+     "start": "2027-09-05T18:30:00Z",
+     "end": null
+    }
+   ]
+  }
+ ]
+}
