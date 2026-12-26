@@ -131,7 +131,7 @@ radar range (25, 50, 100, 200, 300, 400, 500 nm; past 250 nm the planes come fro
 "screensaver": { "art": "radar", "radarMap": "terrain", "radarRange": 100, "radarTour": true, "radarHints": true }
 ```
 
-### Racing: F1 and MotoGP 2026
+### Racing: the 2027 season
 
 `"homeWidgets": {"racing": true}` (default off; also Settings → Widgets) adds a `racing` panel as the first column of
 the top widget row, left of weather. On LG and Samsung the same widget lives in the shared web app (`racing.js`;
@@ -151,19 +151,24 @@ next sessions as a side panel of the Pulse screensaver (default: the same as the
 | id | series | official source, keyless |
 |---|---|---|
 | `f1` | Formula 1 | the formula1.com page of the next meeting (formula1.com has no public season feed) |
-| `motogp`, `moto2`, `moto3` | MotoGP and its classes | `api.motogp.pulselive.com`, the API behind motogp.com (no warm-up, cancelled sessions hidden) |
-| `nascar`, `nascar2`, `truck` | NASCAR Cup, O'Reilly Auto Parts, Craftsman Truck | `cf.nascar.com`, NASCAR's own schedule feed (practice, qualifying, race) |
-| `fe` | Formula E | the fiaformulae.com calendar (its schema.org event list: the day of each E-Prix, no times) |
+| `motogp` | MotoGP (premier class only) | `api.motogp.pulselive.com`, the API behind motogp.com (no warm-up, cancelled sessions hidden) |
+| `nascar` | NASCAR Cup (every round, so every race Shane van Gisbergen starts) | `cf.nascar.com`, NASCAR's own schedule feed (practice, qualifying, race) |
 | `wec` | FIA WEC | fiawec.com (each round with the start of its first practice) |
+| `imsa` | IMSA WeatherTech SportsCar Championship | bundled snapshot only, no live feed |
+| `supercars` | Repco Supercars Championship | bundled snapshot only, no live feed |
+| `indycar` | NTT IndyCar Series | bundled snapshot only, no live feed |
+
+Since 2.16 only the flagship class of each sport is offered: no Moto2, Moto3, NASCAR O'Reilly or Truck. Formula E is gone too.
 
 With one or two series every weekend left is listed; with more, the next two (or the next one past four series) of
 each, so they all fit in the column. Times are 24 h in `racing.timezone` (any tz id, default: the TV's own time
-zone); Formula E shows just the day. `assets/racing_2026.json` is a snapshot of the F1 and MotoGP calendars, so the
-panel works offline; refresh it with `python3 tools/racing_calendar.py`. The webOS/Tizen package copies that file
-beside the page (`racing_2026.json`). Live data is fetched on a background thread
+zone); NASCAR and F1 testing show just the day. `assets/racing_2027.json` is a snapshot of every series above,
+copied from omarchy-motorsport's `calendar.json` (F1 pre-season testing included), so the panel works offline.
+`python3 tools/racing_calendar.py` refreshes only its F1 and MotoGP parts and keeps the rest. The webOS/Tizen package copies that file
+beside the page (`racing_2027.json`). Live data is fetched on a background thread
 every 6 h, hourly when a session starts within 48 h; MotoGP and NASCAR move on to next year's season by themselves
-once this one is over. IndyCar, WorldSBK and WRC aren't in the list yet: their official sites have no calendar a TV
-can read reliably.
+once this one is over. IMSA, Supercars and IndyCar come only from the snapshot: their official sites have no calendar
+a TV can read reliably. WorldSBK and WRC aren't in the list yet.
 
 ## Screensaver
 

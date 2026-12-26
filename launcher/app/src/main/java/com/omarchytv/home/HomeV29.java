@@ -124,7 +124,7 @@ final class HomeV29 extends FrameLayout {
     private final BoxView wxBox, pcBox, macBox, depBox;
     private final LinearLayout statsColumn;
     private final ScrollView aiScroll;
-    /** "racing": the remaining 2026 F1 and MotoGP weekends (Racing), the top row's first column, left of weather. */
+    /** "racing": the remaining 2027 F1 and MotoGP weekends (Racing), the top row's first column, left of weather. */
     private final BoxView raceBox;
     private final LinearLayout raceBody;
     /** Bar countdown to the next F1 / MotoGP session, ticking every second while Home is attached. */
@@ -1235,7 +1235,7 @@ final class HomeV29 extends FrameLayout {
     /** Fetched panes are read from across the room: larger than the 19 px widget text. */
     private static final float REMOTE_TEXT = 24;
 
-    // ---- racing: remaining 2026 F1 / MotoGP weekends (widget) and a countdown to the next session (bar) ----
+    // ---- racing: remaining 2027 F1 / MotoGP weekends (widget) and a countdown to the next session (bar) ----
 
     /** What the bar counts down to; recomputed on refresh() and when the session it shows is over. */
     private Racing.Next nextRace;

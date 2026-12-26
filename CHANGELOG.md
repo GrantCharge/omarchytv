@@ -2,7 +2,15 @@
 
 ## [Unreleased]
 
+### Added
+
+- **Racing: 2027 calendars.** The bundled snapshot is now `racing_2027.json`, copied from omarchy-motorsport's
+  `calendar.json`: F1 (with the pre-season test days in Bahrain), MotoGP, NASCAR Cup, WEC, IMSA, Supercars and
+  IndyCar. IMSA, Supercars and IndyCar are new series; they come only from the snapshot.
+
 ### Fixed
+
+- **Racing: date-only sessions keep their flag** when the calendar is saved again (`toJson` kept `dateOnly`).
 
 - **Radar: plane names stay readable** (full screen, Home widget and screensaver). A plane's name no longer sits on
   an airport's pin or name, the top bar, the clock, the plane card, the key hints or the map credit; it takes the next
@@ -10,6 +18,9 @@
 
 ### Changed
 
+- **Racing: flagship classes only.** Moto2, Moto3, NASCAR O'Reilly and Truck are gone from the series list. NASCAR is
+  the Cup Series, which Shane van Gisbergen races every round.
+- **Racing: Formula E removed.** It is gone from the series list, the live fetch and the docs.
 - **Radar: faster name placement.** Plane names are placed with a grid, so each name is checked only against the
   names near it, not every name on the map.
 

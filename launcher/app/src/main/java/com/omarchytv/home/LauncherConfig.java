@@ -655,7 +655,7 @@ final class LauncherConfig {
     final boolean textTiles;
     /** v2.10: home widgets on/off: weather, pc, ai, deploys, term, grokbot, apps (default all on). */
     final boolean wWeather, wPc, wAi, wDeploys, wTerm, wGrokbot, wApps;
-    /** "racing" home widget (remaining 2026 F1 + MotoGP weekends, homeWidgets.racing, default off) and its
+    /** "racing" home widget (remaining 2027 F1 + MotoGP weekends, homeWidgets.racing, default off) and its
      *  countdown in the bar (racing.bar; 2.15.1: off unless set, the panel has its own countdown). */
     final boolean wRacing, barRacing;
     /** "radar" home widget (the plane radar in a box at the top left, homeWidgets.radar, default off). */
