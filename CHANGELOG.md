@@ -20,6 +20,7 @@
 
 - **Racing: flagship classes only.** Moto2, Moto3, NASCAR O'Reilly and Truck are gone from the series list. NASCAR is
   the Cup Series, which Shane van Gisbergen races every round.
+- **Racing: Formula E removed.** It is gone from the series list, the live fetch and the docs.
 - **Radar: faster name placement.** Plane names are placed with a grid, so each name is checked only against the
   names near it, not every name on the map.
 

@@ -153,17 +153,16 @@ next sessions as a side panel of the Pulse screensaver (default: the same as the
 | `f1` | Formula 1 | the formula1.com page of the next meeting (formula1.com has no public season feed) |
 | `motogp` | MotoGP (premier class only) | `api.motogp.pulselive.com`, the API behind motogp.com (no warm-up, cancelled sessions hidden) |
 | `nascar` | NASCAR Cup (every round, so every race Shane van Gisbergen starts) | `cf.nascar.com`, NASCAR's own schedule feed (practice, qualifying, race) |
-| `fe` | Formula E | the fiaformulae.com calendar (its schema.org event list: the day of each E-Prix, no times) |
 | `wec` | FIA WEC | fiawec.com (each round with the start of its first practice) |
 | `imsa` | IMSA WeatherTech SportsCar Championship | bundled snapshot only, no live feed |
 | `supercars` | Repco Supercars Championship | bundled snapshot only, no live feed |
 | `indycar` | NTT IndyCar Series | bundled snapshot only, no live feed |
 
-Since 2.16 only the flagship class of each sport is offered: no Moto2, Moto3, NASCAR O'Reilly or Truck.
+Since 2.16 only the flagship class of each sport is offered: no Moto2, Moto3, NASCAR O'Reilly or Truck. Formula E is gone too.
 
 With one or two series every weekend left is listed; with more, the next two (or the next one past four series) of
 each, so they all fit in the column. Times are 24 h in `racing.timezone` (any tz id, default: the TV's own time
-zone); Formula E shows just the day. `assets/racing_2027.json` is a snapshot of every series above except Formula E,
+zone); NASCAR and F1 testing show just the day. `assets/racing_2027.json` is a snapshot of every series above,
 copied from omarchy-motorsport's `calendar.json` (F1 pre-season testing included), so the panel works offline.
 `python3 tools/racing_calendar.py` refreshes only its F1 and MotoGP parts and keeps the rest. The webOS/Tizen package copies that file
 beside the page (`racing_2027.json`). Live data is fetched on a background thread

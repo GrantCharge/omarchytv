@@ -49,11 +49,11 @@ final class Racing {
     /**
      * 2.15 every series the widget can follow, with the label it shows. Flagship classes only (2.16: no Moto2, Moto3,
      * NASCAR O'Reilly or Truck): MotoGP from the MotoGP API, the NASCAR Cup Series (Shane van Gisbergen races every
-     * round) from NASCAR's own feed, Formula E and the WEC from their official sites. 2.16: IMSA, Supercars and IndyCar come from the bundled snapshot only (no live feed).
+     * round) from NASCAR's own feed, the WEC from its official site. 2.16: IMSA, Supercars and IndyCar come from the bundled snapshot only (no live feed).
      * Which ones show is omarchytv.json racing.series (default f1 and motogp).
      */
     static final String[][] SERIES = {{F1, "F1"}, {MOTOGP, "MotoGP"},
-            {"nascar", "NASCAR Cup"}, {"fe", "Formula E"}, {"wec", "WEC"},
+            {"nascar", "NASCAR Cup"}, {"wec", "WEC"},
             {"imsa", "IMSA"}, {"supercars", "Supercars"}, {"indycar", "IndyCar"}};
 
     static String label(String id) {
@@ -70,7 +70,6 @@ final class Racing {
     static final long DEFAULT_LENGTH_MS = 2 * 3600_000L;
     private static final String MGP_API = "https://api.motogp.pulselive.com/motogp/v1/events?seasonYear=";
     private static final String NASCAR_API = "https://cf.nascar.com/cacher/";   // + year + "/race_list_basic.json"
-    private static final String FE_PAGE = "https://www.fiaformulae.com/en/calendar";
     private static final String WEC_PAGE = "https://www.fiawec.com/en/";
     private static final String F1_PAGE = "https://www.formula1.com/en/racing/" + YEAR + "/";
     private static final String UA = "Mozilla/5.0 (Linux; Android TV) OmarchyTV";
@@ -83,7 +82,7 @@ final class Racing {
     static final class Session {
         final String code, name;
         final long start, end;
-        /** 2.15: only the day is known (Formula E's calendar): shown without a time, "running" all that day (UTC). */
+        /** 2.15: only the day is known (NASCAR, F1 testing): shown without a time, "running" all that day (UTC). */
         boolean dateOnly;
 
         Session(String code, String name, long start, long end) {
@@ -286,7 +285,7 @@ final class Racing {
         return f.format(new Date(t)).replace(".", "").toLowerCase(loc);
     }
 
-    /** 2.15 "sat 18 dec": a day with no time (Formula E), in UTC so the date never shifts. */
+    /** 2.15 "sat 18 dec": a day with no time (NASCAR, F1 testing), in UTC so the date never shifts. */
     static String day(long t, Locale loc) {
         SimpleDateFormat f = new SimpleDateFormat("EEE d MMM", loc);
         f.setTimeZone(TimeZone.getTimeZone("UTC"));
@@ -324,7 +323,6 @@ final class Racing {
             try {
                 if (due.contains(MOTOGP)) quietly(() -> refreshMotoGp(c));
                 if (due.contains("nascar")) quietly(() -> refreshNascar(c));
-                if (due.contains("fe")) quietly(() -> refreshFe(c));
                 if (due.contains("wec")) quietly(() -> refreshWec(c));
                 if (due.contains(F1)) quietly(() -> refreshF1(c));
             } finally {
@@ -387,12 +385,6 @@ final class Racing {
         }
     }
 
-    private static void refreshFe(Context c) throws Exception {
-        String page = get(FE_PAGE);
-        JSONArray m = page != null ? parseFePage(page) : null;
-        if (m != null && m.length() > 0) write(cacheFile(c, "fe"), m);
-    }
-
     private static void refreshWec(Context c) throws Exception {
         String page = get(WEC_PAGE);
         JSONArray m = page != null ? parseWecPage(page) : null;
@@ -419,35 +411,6 @@ final class Racing {
             if (sessions.length() == 0) continue;
             out.put(new JSONObject().put("slug", String.valueOf(r.optInt("race_id"))).put("name", r.optString("track_name", r.optString("race_name")).trim())
                     .put("sessions", sessions));
-        }
-        return out;
-    }
-
-    private static final Pattern LD_JSON = Pattern.compile("<script[^>]*application/ld\\+json[^>]*>(.*?)</script>", Pattern.DOTALL);
-
-    /** fiaformulae.com/en/calendar: its schema.org list of SportsEvents (the day of each E-Prix, no times). */
-    static JSONArray parseFePage(String html) throws Exception {
-        Matcher m = LD_JSON.matcher(html);
-        JSONArray out = new JSONArray();
-        while (m.find()) {
-            JSONObject o;
-            try {
-                o = new JSONObject(m.group(1).trim());
-            } catch (Exception e) {
-                continue;
-            }
-            JSONArray items = o.optJSONArray("itemListElement");
-            for (int i = 0; items != null && i < items.length(); i++) {
-                JSONObject it = items.optJSONObject(i);
-                JSONObject ev = it != null ? it.optJSONObject("item") : null;
-                if (ev == null || !"SportsEvent".equals(ev.optString("@type"))) continue;
-                if (ev.optString("eventStatus").contains("Cancelled")) continue;
-                long day = utc(ev.optString("startDate") + "T00:00:00Z");
-                if (day < 0) continue;
-                String name = ev.optString("name").replaceFirst("^R\\d+\\s+", "").trim();
-                out.put(new JSONObject().put("slug", ev.optString("name")).put("name", name).put("sessions", new JSONArray()
-                        .put(new JSONObject().put("code", "RACE").put("name", "E-Prix").put("start", iso(day)).put("end", iso(day + 86_400_000L)).put("dateOnly", true))));
-            }
         }
         return out;
     }

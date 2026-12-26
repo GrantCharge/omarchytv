@@ -166,21 +166,6 @@ public class RacingTest {
     }
 
     @Test
-    public void formulaEDaysWithoutTimes() throws Exception {
-        org.json.JSONArray a = Racing.parseFePage(fixture("fe.html"));
-        assertTrue(a.length() >= 15);
-        org.json.JSONObject first = a.getJSONObject(0);
-        assertEquals("Jeddah E-Prix", first.getString("name"));
-        java.util.List<Racing.Meeting> m = Racing.parse(a);
-        assertTrue(m.get(0).sessions.get(0).dateOnly);
-        assertEquals("fri 18 dec", Racing.day(m.get(0).sessions.get(0).start, java.util.Locale.ENGLISH));
-        // a day-only E-Prix never drives the bar's countdown
-        java.util.Map<String, java.util.List<Racing.Meeting>> all = new java.util.LinkedHashMap<>();
-        all.put("fe", m);
-        assertNull(Racing.soonest(all, m.get(0).sessions.get(0).start - 3600_000L));
-    }
-
-    @Test
     public void wecRoundsFromTheOfficialSite() throws Exception {
         org.json.JSONArray a = Racing.parseWecPage(fixture("wec.html"));
         assertEquals(9, a.length());
@@ -192,9 +177,9 @@ public class RacingTest {
 
     @Test
     public void everySeriesHasALabelAndUnknownOnesAreRefused() {
-        assertEquals(8, Racing.SERIES.length);
+        assertEquals(7, Racing.SERIES.length);
         // 2.16: flagship classes only
-        for (String gone : new String[]{"moto2", "moto3", "nascar2", "truck"}) assertFalse(Racing.known(gone));
+        for (String gone : new String[]{"moto2", "moto3", "nascar2", "truck", "fe"}) assertFalse(Racing.known(gone));
         for (String[] s : Racing.SERIES) assertTrue(Racing.known(s[0]) && !Racing.label(s[0]).isEmpty());
         assertFalse(Racing.known("drag-racing"));
         assertEquals("NASCAR Cup", Racing.label("nascar"));
