@@ -2,6 +2,7 @@
 - Android TV (.apk): same signing certificate, higher versionCode, `adb install -r` only (never uninstall).
 - LG webOS (.ipk): validates Debian ar + data.tar.* + appinfo.json (id == com.omarchytv.home), installs via `ares-install`.
 """
+from __future__ import annotations
 import io, json, os, re, shutil, subprocess, tarfile
 from .i18n import t
 

@@ -13,7 +13,6 @@
     <string name="office_opening">Mach ich. Ich öffne dein Büro…</string>
     <string name="office_hire">Einstellen</string>
     <string name="office_hire_title">Neuen Bot einstellen</string>
-    <string name="office_name">Name</string>
     <string name="office_role">Rolle</string>
     <string name="office_picked">Grok Bot wählt</string>
     <string name="office_cancel">Abbrechen</string>
@@ -29,7 +28,6 @@
     <string name="office_keys">OK sprechen · ◀▶ wählen · tippen zum Fragen · BACK schließen</string>
     <string name="office_heard">Nicht verstanden. Nochmal oder tippen.</string>
     <string name="office_more" formatted="true">+%1$d weitere</string>
-    <string name="office_setting">GrokBot Office (optional)</string>
     <string name="office_open">GrokBot Office öffnen</string>
     <string name="office_ai">KI</string>
     <string name="office_pc_off">Claude und ChatGPT antworten vom PC: koppel ihn zuerst (omarchy-link pair auf dem PC).</string>

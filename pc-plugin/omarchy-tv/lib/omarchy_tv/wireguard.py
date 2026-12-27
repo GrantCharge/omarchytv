@@ -5,6 +5,7 @@ Toggling needs "Allow remote control apps" enabled in the WireGuard app's Advanc
 the app documents SET_TUNNEL_UP / SET_TUNNEL_DOWN broadcasts for that.
 Importing the pushed file is still one manual step in the app (+ -> Import from file).
 """
+from __future__ import annotations
 import os, re, shutil, subprocess
 
 PKG = "com.wireguard.android"

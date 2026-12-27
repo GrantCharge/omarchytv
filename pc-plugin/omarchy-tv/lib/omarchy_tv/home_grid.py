@@ -68,7 +68,7 @@ def web_url(url) -> bool:
     if not isinstance(url, str) or len(url) > 512:
         return False
     if url.startswith("https://"):
-        return len(url) > 8 and " " not in url
+        return len(url) > 8 and not any(ord(ch) <= 32 for ch in url)
     return lan_url(url)
 
 
@@ -371,14 +371,17 @@ def update(all_, wid, body: dict, now: int) -> dict:
     if i < 0:
         raise Bad("no_such_widget", wid, 404)
     wd = all_[i]
+    # Validate everything before touching the widget: a rejected update changes nothing.
+    changes = {}
     if "title" in body:
-        wd["title"] = printable(body.get("title", ""), 48)
+        changes["title"] = printable(body.get("title", ""), 48)
     if "icon" in body:
-        wd["icon"] = printable(body.get("icon", ""), 16)
+        changes["icon"] = printable(body.get("icon", ""), 16)
     if "ttl" in body:
-        wd["ttl"] = _ttl(body.get("ttl"))
+        changes["ttl"] = _ttl(body.get("ttl"))
     if "data" in body:
-        wd["data"] = clean_data(wd.get("type", ""), body.get("data"))
+        changes["data"] = clean_data(wd.get("type", ""), body.get("data"))
+    wd.update(changes)
     wd["updatedAt"] = now
     return wd
 
