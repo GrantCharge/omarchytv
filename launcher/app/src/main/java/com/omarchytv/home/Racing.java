@@ -127,7 +127,11 @@ final class Racing {
         JSONObject live = readJson(cacheFile(c, series));
         if (live != null) {   // 2.15: any season the live sources answered (they move on to the next year by themselves)
             List<Meeting> l = parse(live.optJSONArray("meetings"));
-            if (!l.isEmpty()) return l;
+            // 2.25: a live season that is over loses to a bundled snapshot that still has races to come
+            if (!l.isEmpty() && !upcoming(l, System.currentTimeMillis()).isEmpty()) return l;
+            JSONObject a = asset(c);
+            List<Meeting> b = parse(a != null ? a.optJSONArray(series) : null);
+            return !b.isEmpty() && !upcoming(b, System.currentTimeMillis()).isEmpty() ? b : l.isEmpty() ? b : l;
         }
         JSONObject a = asset(c);
         return parse(a != null ? a.optJSONArray(series) : null);
