@@ -1282,6 +1282,7 @@ final class HomeV29 extends FrameLayout {
     }
 
     private static String shortName(Racing.Meeting m) {
+        if (m.name.toLowerCase(Locale.ROOT).contains("testing")) return "Testing";
         return m.name.endsWith(" GP") ? m.name.substring(0, m.name.length() - 3) : m.name;
     }
 
@@ -1311,13 +1312,38 @@ final class HomeV29 extends FrameLayout {
         raceBody.addView(raceNext);
         raceBody.addView(raceNextClock);
         tickRaceNext();
-        // two series: every weekend left; more: the next two of each, so all of them fit in the column
-        int rows = all.size() <= 2 ? Integer.MAX_VALUE : all.size() <= 4 ? 2 : 1, top = nextRace != null ? 14 : 0;
-        for (java.util.Map.Entry<String, List<Racing.Meeting>> e : all.entrySet()) {
-            raceSeries(Racing.label(e.getKey()).toLowerCase(Locale.ROOT), Racing.upcoming(e.getValue(), now), now, tz, top, rows);
-            top = 14;
+        // one row per series: its next race, soonest first; finished seasons go last
+        int top = nextRace != null ? 14 : 0;
+        List<String> ids = new ArrayList<>();
+        for (String id : ORDER) if (all.containsKey(id)) ids.add(id);
+        final long nowF = now;
+        java.util.Collections.sort(ids, (a, b) -> Long.compare(nextRaceStart(all.get(a), nowF), nextRaceStart(all.get(b), nowF)));
+        for (String id : ids) {
+            List<Racing.Meeting> left = Racing.upcoming(all.get(id), now);
+            String when = "done";
+            String name = "season complete";
+            if (!left.isEmpty()) {
+                Racing.Meeting m = left.get(0);
+                Racing.Session rs = Racing.race(m);
+                name = shortName(m);
+                when = rs.dateOnly ? Racing.day(rs.start, Locale.ENGLISH) : Racing.when(rs.start, tz, Locale.ENGLISH);
+            }
+            SpannableStringBuilder h = new SpannableStringBuilder();
+            span(h, Racing.label(id).toLowerCase(Locale.ROOT) + "  ", t.accent);
+            span(h, name, left.isEmpty() ? t.fg : t.fgBright);
+            View row = raceRow("", when, t.fgBright, left.isEmpty() ? t.fg : t.fgBright);
+            ((TextView) ((LinearLayout) row).getChildAt(0)).setText(h);
+            ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = px(top > 0 ? top : 6);
+            raceBody.addView(row);
+            top = 0;
         }
     }
+
+    private static long nextRaceStart(List<Racing.Meeting> ms, long now) {
+        List<Racing.Meeting> left = Racing.upcoming(ms, now);
+        return left.isEmpty() ? Long.MAX_VALUE : Racing.race(left.get(0)).start;
+    }
+    private static final String[] ORDER = {Racing.F1, Racing.MOTOGP, "imsa", "supercars", "indycar", "wec", "nascar"};
 
     /** "f1  4 left", then one row per remaining weekend: name … race day and time; this weekend also its next session. */
     private void raceSeries(String label, List<Racing.Meeting> left, long now, java.util.TimeZone tz, int top, int rows) {

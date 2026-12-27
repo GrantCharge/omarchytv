@@ -1022,7 +1022,7 @@ final class LauncherConfig {
             String id = rsa.optString(i);
             if (Racing.known(id) && !rs.contains(id)) rs.add(id);
         }
-        if (rsa == null) { rs.add(Racing.F1); rs.add(Racing.MOTOGP); }
+        if (rsa == null) for (String[] se : Racing.SERIES) rs.add(se[0]);
         racingSeries = java.util.Collections.unmodifiableList(rs);
         pulseRacing = pulsePanelMap.containsKey("racing") ? pulsePanelMap.get("racing") : (ss != null && ss.has("racing") ? ss.optBoolean("racing") : wRacing);
         java.util.Map<String, int[]> ppos = new java.util.HashMap<>();
