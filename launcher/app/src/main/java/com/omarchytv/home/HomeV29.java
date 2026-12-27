@@ -1222,14 +1222,23 @@ final class HomeV29 extends FrameLayout {
         return Racing.zoneLabel(tz);
     }
 
-    private static String shortName(Racing.Meeting m) {
-        if (m.name.toLowerCase(Locale.ROOT).contains("testing")) return "Testing";
+    static String shortName(Racing.Meeting m) {
+        if (m.name.toLowerCase(Locale.ROOT).contains("testing")) {
+            // formula1.com names the 2027 F1 pre-season test at Bahrain International Circuit
+            // "2027 F1 Pre-Season Testing - Bahrain"; neither cache stores the test location.
+            if ("pre-season-testing".equals(m.slug)) return "Pre-Season Testing - Bahrain";
+            return "Pre-Season Testing";
+        }
         String n = m.name.endsWith(" GP") ? m.name.substring(0, m.name.length() - 3) : m.name;
         if ("Rolex 24 at Daytona".equals(n)) return "Daytona 24";
         for (String suffix : new String[]{" International Speedway", " Motor Speedway", " Superspeedway", " Speedway", " Raceway"}) {
-            if (n.endsWith(suffix)) return n.substring(0, n.length() - suffix.length());
+            if (n.endsWith(suffix)) {
+                n = n.substring(0, n.length() - suffix.length());
+                break;
+            }
         }
-        return n;
+        // WEC names the Qatar round "Qatar 1812km" (the race distance), which is too wide for the row.
+        return n.replaceFirst("(?i)\\s+\\d+\\s*km$", "");
     }
 
     /** 2.15 the followed series (racing.series), each one's meetings. */
@@ -2713,8 +2722,11 @@ final class HomeV29 extends FrameLayout {
     }
 
     // Home is designed at 1920×1080. The term box is 32+640; a 16 px gutter stays between it and the widgets.
+    // RACE_COL_W fits the three aligned columns at 19 px (10-char series, 28-char event name such as
+    // "Pre-Season Testing - Bahrain", 17-char date/time), the panel padding and an extra comfortable right pad;
+    // the freed row width goes to weather. The PC-column base row (544+372+252+32) still fills 1200.
     static final int HOME_W = 1920, HOME_MARGIN = 32, TERM_W = 640, WIDGET_GAP = 16, WIDGETS_W = 1120,
-            RACE_COL_W = 544, WEATHER_COL_W = 372, SIDE_COL_W = 252, TERM_OFF_EXTRA_W = 120;
+            RACE_COL_W = 696, WEATHER_COL_W = 372, SIDE_COL_W = 252, TERM_OFF_EXTRA_W = 120;
 
     /** The radar box: the term box's corner and width, down to just above the app row. */
     static final int RADAR_W = TERM_W, RADAR_H = 600;
@@ -2752,21 +2764,19 @@ final class HomeV29 extends FrameLayout {
         return widgetsWidth(true) + TERM_OFF_EXTRA_W;
     }
 
-    /** Racing column base width with every panel on; it grows into room freed by other panels. */
-    static int raceColWidth() { return RACE_COL_W; }
+    /** Racing column base width with every panel on (the PC column still leaves 544 for racing). */
+    static int raceColWidth() { return raceColWidth(true, true, true); }
 
     /** Racing column given which panels share the row (term/radar present, weather on, PC column on). */
     static int raceColWidth(boolean term, boolean weather, boolean pc) {
         int w = widgetsWidth(true, term), side = sideColWidth(true);
         if (!weather && !pc) return w;
         if (!weather) return w - WIDGET_GAP - side;
-        if (!pc) {
-            int total = w - WIDGET_GAP;
-            int extra = Math.max(0, total - RACE_COL_W - WEATHER_COL_W);
-            return RACE_COL_W + extra * 2 / 3;
-        }
-        int extra = w - (RACE_COL_W + WEATHER_COL_W + side + 2 * WIDGET_GAP);
-        return RACE_COL_W + Math.max(0, extra);
+        // Without the PC column racing keeps just the width its content needs; weather gets the rest.
+        if (!pc) return RACE_COL_W;
+        // With the PC column, keep the weather panel at its base width and fit racing in the room left.
+        int room = w - 2 * WIDGET_GAP - side - WEATHER_COL_W;
+        return Math.min(RACE_COL_W, Math.max(0, room));
     }
 
     /** Kept for callers from before the AI panel left the home row; the AI flag is ignored. */

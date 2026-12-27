@@ -215,4 +215,17 @@ public class RacingTest {
         assertFalse(Racing.known("drag-racing"));
         assertEquals("NASCAR Cup", Racing.label("nascar"));
     }
+
+    @Test
+    public void racingLabelsShortenWecAndNameTheF1TestLocation() {
+        assertEquals("Qatar", HomeV29.shortName(new Racing.Meeting("qatar-1812km-2027", "Qatar 1812km", java.util.Collections.emptyList())));
+        assertEquals("Qatar", HomeV29.shortName(new Racing.Meeting("qatar", "Qatar 1812 km", java.util.Collections.emptyList())));
+        assertEquals("6 Hours of Imola", HomeV29.shortName(new Racing.Meeting("imola", "6 Hours of Imola", java.util.Collections.emptyList())));
+        assertEquals("24 Hours of Le Mans", HomeV29.shortName(new Racing.Meeting("le-mans", "24 Hours of Le Mans", java.util.Collections.emptyList())));
+        assertEquals("Pre-Season Testing - Bahrain",
+                HomeV29.shortName(new Racing.Meeting("pre-season-testing", "Pre-Season Testing", java.util.Collections.emptyList())));
+        assertEquals("Pre-Season Testing",
+                HomeV29.shortName(new Racing.Meeting("other-test", "Testing", java.util.Collections.emptyList())));
+        assertEquals("São Paulo", HomeV29.shortName(new Racing.Meeting("sao-paulo", "São Paulo GP", java.util.Collections.emptyList())));
+    }
 }
