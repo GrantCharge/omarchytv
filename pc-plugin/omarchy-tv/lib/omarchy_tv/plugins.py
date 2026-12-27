@@ -10,6 +10,7 @@ Built-in MIT catalog:
 - io.github.tcballard.grokbot-desktop ("Agent Desktop", formerly Grok Bot Desktop Companion, by tcballard;
   https://github.com/tcballard/omarchy-plugin-grokbot-desktop, MIT)
 """
+from __future__ import annotations
 import json, os, re, shutil, urllib.request
 
 MAX_BYTES = 16 * 1024 * 1024

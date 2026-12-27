@@ -5,6 +5,7 @@ It works only while the TV has Wireless debugging (or Network debugging) on and 
 network ADB afterwards (`omarchy-tv adb-lock`), which is the safe default for a TV on a shared network.
 The remote in the bar does not need this: it uses the signed link and the TV's accessibility service.
 """
+from __future__ import annotations
 import re
 import subprocess
 

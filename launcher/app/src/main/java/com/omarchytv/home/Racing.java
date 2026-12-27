@@ -112,7 +112,9 @@ final class Racing {
         }
 
         long lastEnd() {
-            return sessions.isEmpty() ? 0 : sessions.get(sessions.size() - 1).endOrDefault();
+            long end = 0;
+            for (Session s : sessions) end = Math.max(end, s.endOrDefault());
+            return end;
         }
     }
 

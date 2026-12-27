@@ -6,6 +6,7 @@
 `omarchy-tv screen stop` stops the stream and removes the virtual monitor again.
 Expect ~0.3-1 s latency (H.264 over the LAN): good for slides, dashboards and video, not for gaming.
 """
+from __future__ import annotations
 import json, os, re, subprocess
 
 RES_RE = re.compile(r"^(\d{3,4})x(\d{3,4})(?:@(\d{2,3}))?$")

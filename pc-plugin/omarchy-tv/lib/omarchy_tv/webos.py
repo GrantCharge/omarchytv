@@ -413,19 +413,51 @@ def read_ai_credits() -> dict:
     return {"claude": "24.80", "openai": "51.20", "xai": "110.00"}
 
 
+# /v1/status is polled by every TV every few seconds; collect() may run CLI and
+# network providers (claude -p /usage takes ~6 s), so it is refreshed in the
+# background and the status route serves the last known rows immediately.
+AI_METER_TTL_S = 30.0
+_ai_meter_lock = threading.Lock()
+_ai_meter_rows: list = []
+_ai_meter_at = 0.0
+_ai_meter_refreshing = False
+
+
+def _refresh_ai_meter() -> None:
+    global _ai_meter_at, _ai_meter_refreshing
+    with _ai_meter_lock:
+        if _ai_meter_refreshing or (time.monotonic() - _ai_meter_at < AI_METER_TTL_S if _ai_meter_at else False):
+            return
+        _ai_meter_refreshing = True
+
+    def work() -> None:
+        global _ai_meter_rows, _ai_meter_at, _ai_meter_refreshing
+        rows: list = []
+        try:
+            from omarchy_link.ai import collect
+            data = collect()
+            got = data.get("ai") if isinstance(data, dict) else None
+            if isinstance(got, list):
+                rows = got
+        except Exception:
+            rows = []
+        with _ai_meter_lock:
+            _ai_meter_rows, _ai_meter_at, _ai_meter_refreshing = rows, time.monotonic(), False
+
+    threading.Thread(target=work, name="ai-meter-refresh", daemon=True).start()
+
+
 def ai_meter() -> list:
     """Rows from omarchy-link. A manual ai.json wins inside collect().
 
     With no file, the collector mirrors the Omarchy Agents bar
     (~/.local/state/omarchy/agents/usage/). Old TV builds ignore this list.
+    The first call returns [] and starts a background refresh; later calls
+    return the cached rows, refreshing them at most once per AI_METER_TTL_S.
     """
-    try:
-        from omarchy_link.ai import collect
-        data = collect()
-        rows = data.get("ai") if isinstance(data, dict) else None
-        return rows if isinstance(rows, list) else []
-    except Exception:
-        return []
+    _refresh_ai_meter()
+    with _ai_meter_lock:
+        return list(_ai_meter_rows)
 
 
 def build_status_payload() -> dict:

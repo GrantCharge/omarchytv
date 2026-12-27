@@ -2,6 +2,7 @@
 
 Menu order: omarchy-menu-select (Omarchy 4.5+, the Quickshell menu) > walker --dmenu (older Omarchy) > gum > plain.
 """
+from __future__ import annotations
 import os, re, shutil, subprocess
 from .i18n import t
 from pathlib import Path

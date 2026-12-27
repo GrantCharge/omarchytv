@@ -6,8 +6,6 @@
     <string name="office_listening">Te escucho…</string>
     <string name="office_thinking">Pensando…</string>
     <string name="office_anything">¿Algo más?</string>
-    <string name="office_bots" formatted="true">%1$d bots</string>
-    <string name="office_one_bot">1 bot</string>
     <string name="office_usage">Uso semanal</string>
     <string name="office_resets" formatted="true">se reinicia %1$s</string>
     <string name="office_opening">Hecho. Abro tu oficina…</string>

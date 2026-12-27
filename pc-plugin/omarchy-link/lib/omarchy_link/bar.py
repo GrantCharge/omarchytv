@@ -314,10 +314,21 @@ BRIDGE_PID_FILE = config.STATE_DIR / "webos-bridge.pid"
 def _is_bridge(pid: int) -> bool:
     try:
         st = os.stat(f"/proc/{pid}")
+        if st.st_uid != os.getuid():
+            return False
         cmd = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
     except OSError:
-        return False
-    return st.st_uid == os.getuid() and b"webos-serve" in cmd and any(x.endswith(b"omarchy-tv") for x in cmd)
+        # macOS / BSD have no /proc: ask ps for the uid and command line, with the same ownership check.
+        try:
+            r = subprocess.run(["/bin/ps", "-p", str(pid), "-o", "uid=", "-o", "command="],
+                               capture_output=True, text=True, timeout=2)
+            parts = r.stdout.strip().split(None, 1)
+            if r.returncode != 0 or len(parts) != 2 or int(parts[0]) != os.getuid():
+                return False
+            cmd = parts[1].encode().split()
+        except (OSError, subprocess.SubprocessError, ValueError):
+            return False
+    return b"webos-serve" in cmd and any(x.endswith(b"omarchy-tv") for x in cmd)
 
 
 def bridge_pid_save(pid: int) -> None:

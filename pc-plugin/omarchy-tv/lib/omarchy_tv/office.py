@@ -17,6 +17,7 @@ With omarchy-link installed the office also gets the Claude / ChatGPT bots hired
 hire, or Hire on the TV) and "providers_usage", this month's real spend per provider from the Admin APIs (only
 with an admin key; see omarchy-link office usage).
 """
+from __future__ import annotations
 import json, os, re
 from pathlib import Path
 

@@ -3,6 +3,7 @@
 Language = config.json "language" (en | it | auto, default auto) in ~/.config/omarchy-link/,
 then LC_ALL / LC_MESSAGES / LANG, then English.
 """
+from __future__ import annotations
 import json
 import os
 from pathlib import Path

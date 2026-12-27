@@ -178,7 +178,11 @@ public final class HomeWidgets {
 
     static boolean webUrl(String url) {
         if (url == null || url.length() > 512) return false;
-        if (url.startsWith("https://")) return url.length() > 8 && url.indexOf(' ') < 0;
+        if (url.startsWith("https://")) {
+            if (url.length() <= 8) return false;
+            for (int i = 0; i < url.length(); i++) if (url.charAt(i) <= 32) return false;
+            return true;
+        }
         return AppApi.lanUrl(url);
     }
 
@@ -260,6 +264,11 @@ public final class HomeWidgets {
         }
         // reserve the box with a placeholder so the pushed widgets do not land in it
         JSONObject hold = new JSONObject().put("id", "\u0000hold").put("page", page).put("x", x).put("y", y).put("w", w).put("h", h);
+        int[][] before = new int[hit.size()][3];
+        for (int i = 0; i < hit.size(); i++) {
+            JSONObject o = hit.get(i);
+            before[i] = new int[]{o.optInt("page", 1), o.optInt("x"), o.optInt("y")};
+        }
         all.put(hold);
         try {
             for (JSONObject o : hit) {
@@ -275,6 +284,10 @@ public final class HomeWidgets {
                 o.put("page", p).put("x", slot[0]).put("y", slot[1]);
                 moved.add(o.optString("id"));
             }
+        } catch (JSONException e) {
+            // A failed push is a failed move/create: restore every widget already moved (or set page=-1).
+            for (int i = 0; i < hit.size(); i++) hit.get(i).put("page", before[i][0]).put("x", before[i][1]).put("y", before[i][2]);
+            throw e;
         } finally {
             all.remove(all.length() - 1);
         }
@@ -336,10 +349,17 @@ public final class HomeWidgets {
         int i = indexOf(all, id);
         if (i < 0) throw new Bad(404, "no_such_widget", id, null);
         JSONObject wd = all.getJSONObject(i);
-        if (in.has("title")) wd.put("title", LinkServer.printable(in.optString("title", ""), 48));
-        if (in.has("icon")) wd.put("icon", LinkServer.printable(in.optString("icon", ""), 16));
-        if (in.has("ttl")) wd.put("ttl", Math.max(10, Math.min(86_400, in.optInt("ttl", 180))));
-        if (in.has("data")) wd.put("data", cleanData(wd.optString("type"), in.optJSONObject("data")));
+        // Validate everything before touching the widget: a rejected update changes nothing.
+        JSONObject changes = new JSONObject();
+        if (in.has("title")) changes.put("title", LinkServer.printable(in.optString("title", ""), 48));
+        if (in.has("icon")) changes.put("icon", LinkServer.printable(in.optString("icon", ""), 16));
+        if (in.has("ttl")) changes.put("ttl", Math.max(10, Math.min(86_400, in.optInt("ttl", 180))));
+        if (in.has("data")) changes.put("data", cleanData(wd.optString("type"), in.optJSONObject("data")));
+        java.util.Iterator<String> keys = changes.keys();
+        while (keys.hasNext()) {
+            String k = keys.next();
+            wd.put(k, changes.get(k));
+        }
         return wd.put("updatedAt", now);
     }
 
