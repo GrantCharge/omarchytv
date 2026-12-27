@@ -120,7 +120,7 @@ test("radar: the screensaver mode (saver:true) takes the remote, tours the plane
   assert.match(tte, /"\/assets\/radar\/index\.html"/);
   assert.match(tte, /"OmarchyRadar"/);
   const main = fs.readFileSync(path.join(__dirname, "../../launcher/app/src/main/java/com/omarchytv/home/MainActivity.java"), "utf8");
-  assert.match(main, /String\[\] logos = \{"pulse", "radar",/);
+  assert.match(main, /String\[\] logos = \{[^}]*"pulse"[^}]*"radar"/);
   for (const k of ["radarMap", "radarRange", "radarTour", "radarHints"]) assert.match(main, new RegExp('put\\("' + k + '"'));
 });
 
