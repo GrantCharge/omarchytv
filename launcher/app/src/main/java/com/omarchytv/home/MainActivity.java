@@ -3143,7 +3143,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, T
     /** v2.10 "Disponi riquadri": pick a home panel, move it with the D-pad (OK saves, Back cancels), or reset. */
     private AsciiMenu.Page arrangePage() {
         AsciiMenu.Page p = new AsciiMenu.Page(str(R.string.v210_arrange));
-        int[] names = {R.string.v210_w_term, R.string.v210_w_weather, R.string.v210_w_pc, R.string.v210_w_ai, R.string.v210_w_deploys};
+        int[] names = {R.string.v210_w_term, R.string.v210_w_weather, R.string.v210_w_pc, R.string.v210_w_deploys, R.string.w_racing};
         for (int i = 0; i < HomeV29.PANEL_IDS.length; i++) {
             final String id = HomeV29.PANEL_IDS[i];
             View v = home.panelView(id);
@@ -3960,10 +3960,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener, T
                 lOff = str(R.string.ai_offline_row);
         // v2.10: each home widget can be switched off ("No" really hides it); the clock widget is gone (bar only).
         String[][] hw = {{"term", str(R.string.v210_w_term)}, {"weather", str(R.string.v210_w_weather)}, {"pc", str(R.string.v210_w_pc)},
-                {"ai", str(R.string.v210_w_ai)}, {"deploys", str(R.string.v210_w_deploys)}, {"racing", str(R.string.w_racing)},
+                {"deploys", str(R.string.v210_w_deploys)}, {"racing", str(R.string.w_racing)},
                 {"radar", str(R.string.w_radar)},
                 {"apps", "─ " + str(R.string.v29_set_apps).toLowerCase(java.util.Locale.ROOT) + " ─"}};
-        boolean[] hwOn = {cfg.wTerm, cfg.wWeather, cfg.wPc, cfg.wAi, cfg.wDeploys, cfg.wRacing, cfg.wRadar, cfg.wApps};
+        boolean[] hwOn = {cfg.wTerm, cfg.wWeather, cfg.wPc, cfg.wDeploys, cfg.wRacing, cfg.wRadar, cfg.wApps};
         for (int i = 0; i < hw.length; i++) {
             final String id = hw[i][0], label = hw[i][1];
             final boolean on = hwOn[i];

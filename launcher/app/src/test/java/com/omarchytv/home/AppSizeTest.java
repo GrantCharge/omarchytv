@@ -41,49 +41,55 @@ public class AppSizeTest {
         assertEquals(282, HomeV29.tileW(inner, gap, 6));   // unchanged v2.9 size at the default
     }
 
-    /** Racing takes a fixed-width slot in the remaining space; the row must not overlap the 32+640 term box. */
+    /** Racing, weather and the PC column fill the row beside the 32+640 term box; the AI panel is gone. */
     @Test
     public void racingSlotFitsBesideTheTermBox() {
         int termRight = HomeV29.HOME_MARGIN + HomeV29.TERM_W;
         assertEquals(672, termRight);
         assertEquals(1200, HomeV29.widgetsWidth(false));
         assertEquals(1200, HomeV29.widgetsWidth(true));
-        assertEquals(268, HomeV29.raceColWidth());   // fork: 268 minimum, grows to the full column when the row has room (see the next test)
+        assertEquals(544, HomeV29.raceColWidth());
         assertEquals(688, HomeV29.widgetsLeft(false));
         assertEquals(688, HomeV29.widgetsLeft(true));
         assertTrue("racing-off row stays right of the term box", HomeV29.widgetsLeft(false) >= termRight + HomeV29.WIDGET_GAP);
         assertTrue("racing-on row stays right of the term box", HomeV29.widgetsLeft(true) >= termRight + HomeV29.WIDGET_GAP);
         int gap = HomeV29.WIDGET_GAP;
-        int sum = HomeV29.raceColWidth() + HomeV29.weatherColWidth(true) + 2 * HomeV29.sideColWidth(true) + 3 * gap;
-        assertEquals("four columns fill the 1200 row", 1200, sum);
-        // racing off (the default): the wider Weather plus PC and AI must fit the row, or AI runs off the screen
-        int sumOff = HomeV29.weatherColWidth(false) + 2 * HomeV29.sideColWidth(false) + 2 * gap;
-        assertTrue("three columns fit the racing-off row (" + sumOff + ")", sumOff <= HomeV29.widgetsWidth(false));
-        assertTrue("the AI panel ends on screen",
-                HomeV29.widgetsLeft(false) + sumOff <= HomeV29.HOME_W - HomeV29.HOME_MARGIN);
-        // fork: the full GP name fits through raceColWidth(term, weather, pc, ai) growing to the full column (next test)
+        int sum = HomeV29.raceColWidth() + HomeV29.weatherColWidth(true) + HomeV29.sideColWidth(true) + 2 * gap;
+        assertEquals("three columns fill the 1200 row", 1200, sum);
+        // racing on, PC column off (the TV's home row): racing and weather share the freed room and fill the row
+        int raceNoPc = HomeV29.raceColWidth(true, true, false, false);
+        int weatherNoPc = HomeV29.widgetsWidth(true) - gap - raceNoPc;
+        assertTrue("racing stretches wider without the AI panel", raceNoPc > HomeV29.raceColWidth());
+        assertTrue("weather stretches wider without the AI panel", weatherNoPc > HomeV29.weatherColWidth(true));
+        assertEquals("racing and weather fill the row", HomeV29.widgetsWidth(true), raceNoPc + gap + weatherNoPc);
+        // racing off: weather and the PC column fill the row
+        int sumOff = HomeV29.weatherColWidth(false) + HomeV29.sideColWidth(false) + gap;
+        assertEquals("weather and PC fill the racing-off row", 1200, sumOff);
+        assertEquals("the row ends on screen", HomeV29.HOME_W - HomeV29.HOME_MARGIN, HomeV29.widgetsLeft(false) + sumOff);
         assertTrue("weather still fits a city and condition line", HomeV29.weatherColWidth(true) - 36 >= 246);
-        assertEquals(HomeV29.sideColWidth(true) + 80, HomeV29.weatherColWidth(true));
-        assertEquals((1120 - 32) / 3, HomeV29.sideColWidth(false));
+        assertEquals(252, HomeV29.sideColWidth(false));
     }
 
-    /** The racing column gets its full 2.15.0 width back when the row has room, so names are not cut off. */
+    /** Racing and weather grow into room freed by the PC column or the term box; racing off ignores the term setting. */
     @Test
     public void racingTakesTheFullColumnWhenThereIsRoom() {
-        int full = (1120 - 32) / 3;
-        assertEquals(362, full);
-        // every panel and the term box on: the 268 slot, the row still 1200 and clear of the term box
-        assertEquals(268, HomeV29.raceColWidth(true, true, true, true));
+        // every panel and the term box on: the base widths, the row 1200 and clear of the term box
+        assertEquals(544, HomeV29.raceColWidth(true, true, true, true));
         assertEquals(1200, HomeV29.widgetsWidth(true, true));
-        // pc (or ai) switched off: racing uses that room, capped at the full column, row unchanged
-        assertEquals(full, HomeV29.raceColWidth(true, true, false, true));
-        assertEquals(full, HomeV29.raceColWidth(true, true, true, false));
-        // no term box: the row grows left by what racing needs, the other columns keep their widths
-        assertEquals(1200 + full - 268, HomeV29.widgetsWidth(true, false));
-        assertEquals(full, HomeV29.raceColWidth(false, true, true, true));
-        int sum = full + HomeV29.weatherColWidth(true) + 2 * HomeV29.sideColWidth(true) + 3 * HomeV29.WIDGET_GAP;
+        // pc off: racing and weather share the freed room
+        int raceNoPc = HomeV29.raceColWidth(true, true, false, false);
+        int weatherNoPc = HomeV29.widgetsWidth(true) - HomeV29.WIDGET_GAP - raceNoPc;
+        assertEquals(HomeV29.weatherColWidth(true), 372);
+        assertTrue(raceNoPc > 544);
+        assertTrue(weatherNoPc > 372);
+        // weather off: racing takes the weather room too
+        assertEquals(1200 - HomeV29.WIDGET_GAP - HomeV29.sideColWidth(true), HomeV29.raceColWidth(true, false, true, false));
+        // no term/radar box: the row grows left and racing takes the extra room
+        assertEquals(1200 + 120, HomeV29.widgetsWidth(true, false));
+        int raceNoTerm = HomeV29.raceColWidth(false, true, true, false);
+        int sum = raceNoTerm + HomeV29.weatherColWidth(true) + HomeV29.sideColWidth(true) + 2 * HomeV29.WIDGET_GAP;
         assertEquals(HomeV29.widgetsWidth(true, false), sum);
         // racing off: the term setting changes nothing
-        assertEquals(1200, HomeV29.widgetsWidth(false, false));   // upstream 2.21: the row is 1200 with racing off too
+        assertEquals(1200, HomeV29.widgetsWidth(false, false));
     }
 }
