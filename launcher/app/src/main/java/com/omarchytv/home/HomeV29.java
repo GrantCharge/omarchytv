@@ -1263,15 +1263,19 @@ final class HomeV29 extends FrameLayout {
         int seriesW = 0;
         for (String[] series : Racing.SERIES)
             seriesW = Math.max(seriesW, (int) Math.ceil(probePaint.measureText(series[1].toLowerCase(Locale.ROOT))));
-        // fixed date/time column: enough for the longest "sun 28 nov 23:59" row, right-aligned down the edge
+        // fixed date/time column: enough for the longest "sun 28 nov 23:59" row, left-aligned so dates line up
         int whenW = (int) Math.ceil(probePaint.measureText("sun 28 nov 23:59"));
-        int top = nextRace != null ? 14 : 0;
         List<String> ids = new ArrayList<>();
         for (String id : ORDER) if (all.containsKey(id)) ids.add(id);
         final long nowF = now;
         java.util.Collections.sort(ids, (a, b) -> Long.compare(nextRaceStart(all.get(a), nowF), nextRaceStart(all.get(b), nowF)));
-        for (String id : ids) {
-            List<Racing.Meeting> left = Racing.upcoming(all.get(id), now);
+        // gather the rows first: column 2 is as wide as the longest event name on screen, not the panel
+        int n = ids.size();
+        String[] names = new String[n], whens = new String[n];
+        int[] cols = new int[n];
+        int nameW = 0;
+        for (int i = 0; i < n; i++) {
+            List<Racing.Meeting> left = Racing.upcoming(all.get(ids.get(i)), now);
             String when = "done";
             String name = "season complete";
             if (!left.isEmpty()) {
@@ -1280,8 +1284,19 @@ final class HomeV29 extends FrameLayout {
                 name = shortName(m);
                 when = rs.dateOnly ? Racing.day(rs.start, Locale.ENGLISH) : Racing.when(rs.start, tz, Locale.ENGLISH);
             }
-            int col = left.isEmpty() ? t.fg : t.fgBright;
-            View row = raceRow(Racing.label(id).toLowerCase(Locale.ROOT), name, when, seriesW, whenW, col, col);
+            names[i] = name;
+            whens[i] = when;
+            cols[i] = left.isEmpty() ? t.fg : t.fgBright;
+            nameW = Math.max(nameW, (int) Math.ceil(probePaint.measureText(name)));
+            whenW = Math.max(whenW, (int) Math.ceil(probePaint.measureText(when)));
+        }
+        // keep the date/time right after column 2 even if a future event name outgrows the panel (ellipsized instead)
+        int innerW = px(raceColWidth(cfg.wTerm || cfg.wRadar, cfg.wWeather, cfg.wPc)) - 2 * px(18);
+        int nameMax = Math.max(0, innerW - seriesW - px(RACE_COL_GAP) - px(RACE_DATE_GAP) - whenW);
+        nameW = Math.min(nameW, nameMax);
+        int top = nextRace != null ? 14 : 0;
+        for (int i = 0; i < n; i++) {
+            View row = raceRow(Racing.label(ids.get(i)).toLowerCase(Locale.ROOT), names[i], whens[i], seriesW, nameW, whenW, cols[i], cols[i]);
             ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = px(top > 0 ? top : 6);
             raceBody.addView(row);
             top = 0;
@@ -1293,8 +1308,9 @@ final class HomeV29 extends FrameLayout {
         return left.isEmpty() ? Long.MAX_VALUE : Racing.race(left.get(0)).start;
     }
     private static final String[] ORDER = {Racing.F1, Racing.MOTOGP, "imsa", "supercars", "indycar", "wec", "nascar"};
+    private static final int RACE_COL_GAP = 14, RACE_DATE_GAP = 20;   // design px between the three columns
 
-    private View raceRow(String series, String name, String when, int seriesW, int whenW, int nameCol, int whenCol) {
+    private View raceRow(String series, String name, String when, int seriesW, int nameW, int whenW, int nameCol, int whenCol) {
         LinearLayout r = hbox();
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2);
         l.topMargin = px(6);
@@ -1306,16 +1322,17 @@ final class HomeV29 extends FrameLayout {
         TextView n = text(name, 19, false);
         n.setTextColor(nameCol);
         n.setSingleLine(true);
+        n.setGravity(Gravity.START);
         n.setEllipsize(TextUtils.TruncateAt.END);
-        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
-        nl.leftMargin = px(14);
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(nameW, -2);
+        nl.leftMargin = px(RACE_COL_GAP);
         r.addView(n, nl);
         TextView w = text(when, 19, false);
         w.setTextColor(whenCol);
         w.setSingleLine(true);
-        w.setGravity(Gravity.END);
+        w.setGravity(Gravity.START);
         LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(whenW, -2);
-        wl.leftMargin = px(14);
+        wl.leftMargin = px(RACE_DATE_GAP);
         r.addView(w, wl);
         return r;
     }
