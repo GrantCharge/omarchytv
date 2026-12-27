@@ -1380,9 +1380,8 @@
     {
      "code": "RACE",
      "name": "Wheatley Vodka Clash",
-     "start": "2027-02-13T00:00:00Z",
-     "end": "2027-02-14T00:00:00Z",
-     "dateOnly": true
+     "start": "2027-02-14T01:00:00Z",
+     "end": null
     }
    ]
   },
@@ -2021,9 +2020,8 @@
     {
      "code": "RACE",
      "name": "Rolex 24 at Daytona",
-     "start": "2027-01-30T00:00:00Z",
-     "end": "2027-01-31T00:00:00Z",
-     "dateOnly": true
+     "start": "2027-01-30T18:40:00Z",
+     "end": "2027-01-31T18:40:00Z"
     }
    ]
   },

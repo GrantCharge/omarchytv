@@ -82,6 +82,34 @@ public class RacingTest {
     }
 
     @Test
+    public void bundledSnapshotHasVerifiedImcaAndNascarStartTimes() throws Exception {
+        JSONObject a = asset();
+        Racing.Meeting daytona = null;
+        for (Racing.Meeting m : Racing.parse(a.getJSONArray("imsa"))) if ("daytona".equals(m.slug)) daytona = m;
+        assertNotNull(daytona);
+        Racing.Session rolex = Racing.race(daytona);
+        assertFalse(rolex.dateOnly);
+        assertEquals(Racing.utc("2027-01-30T18:40:00Z"), rolex.start);
+        assertEquals("sun 31 jan 01:40", Racing.when(rolex.start, BKK, Locale.ENGLISH));
+
+        Racing.Meeting clash = null;
+        for (Racing.Meeting m : Racing.parse(a.getJSONArray("nascar"))) if ("5697".equals(m.slug)) clash = m;
+        assertNotNull(clash);
+        Racing.Session race = Racing.race(clash);
+        assertFalse(race.dateOnly);
+        assertEquals(Racing.utc("2027-02-14T01:00:00Z"), race.start);
+        assertEquals("sun 14 feb 08:00", Racing.when(race.start, BKK, Locale.ENGLISH));
+
+        // Supercars Sydney has no published start time yet: stays date only
+        Racing.Meeting sydney = Racing.parse(a.getJSONArray("supercars")).get(0);
+        assertEquals("sydney", sydney.slug);
+        Racing.Session sr = Racing.race(sydney);
+        assertTrue(sr.dateOnly);
+        assertEquals(Racing.utc("2027-02-28T00:00:00Z"), sr.start);
+        assertEquals("sun 28 feb", Racing.day(sr.start, Locale.ENGLISH));
+    }
+
+    @Test
     public void runningSessionWinsTheBar() throws Exception {
         List<Racing.Meeting> f1 = Racing.parse(asset().getJSONArray("f1"));
         Racing.Meeting vegas = null;
@@ -156,7 +184,10 @@ public class RacingTest {
             assertEquals(k, 2, a.length());
             for (int i = 0; i < a.length(); i++) {
                 org.json.JSONArray ss = a.getJSONObject(i).getJSONArray("sessions");
-                for (int j = 0; j < ss.length(); j++) assertTrue(ss.getJSONObject(j).getString("code").matches("P\\d|QUALI|RACE"));
+                for (int j = 0; j < ss.length(); j++) {
+                    assertTrue(ss.getJSONObject(j).getString("code").matches("P\\d|QUALI|RACE"));
+                    assertFalse(ss.getJSONObject(j).optBoolean("dateOnly", false));   // live feed gives real UTC times
+                }
                 assertEquals("RACE", ss.getJSONObject(ss.length() - 1).getString("code"));
                 assertFalse(a.getJSONObject(i).getString("name").isEmpty());
             }
