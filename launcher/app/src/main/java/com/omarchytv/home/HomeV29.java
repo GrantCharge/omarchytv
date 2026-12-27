@@ -123,13 +123,12 @@ final class HomeV29 extends FrameLayout {
     private long agentShowSeen = -1;
     private final BoxView wxBox, pcBox, macBox, depBox;
     private final LinearLayout statsColumn;
-    private final ScrollView aiScroll;
     /** "racing": the remaining 2027 F1 and MotoGP weekends (Racing), the top row's first column, left of weather. */
     private final BoxView raceBox;
     private final LinearLayout raceBody;
     /** Bar countdown to the next F1 / MotoGP session, ticking every second while Home is attached. */
     private final TextView barRace;
-    private final LinearLayout pcBody, macBody, aiBody, depBody;
+    private final LinearLayout pcBody, macBody, depBody;
     /** Up to 3 panes the TV fetches itself (RemotePanes), in their own row under the widgets. */
     private final LinearLayout remoteRow;
     private final BoxView[] remoteBox = new BoxView[3];
@@ -319,9 +318,8 @@ final class HomeV29 extends FrameLayout {
         // ---- 3.3 widgets: right 32, y 76, w 1200 (widgetsWidth), 3 columns, gap 16 ----
         widgets = new LinearLayout(a);
         widgets.setOrientation(LinearLayout.VERTICAL);
-        // The row runs from the term box gutter to the right margin: Weather takes the 80 px beside the terminal
-        // widget (#126), so the three columns add up to 1200, never 1120. apply() sets this width again from
-        // widgetsWidth(), which must agree, or the AI panel ends up past the right edge of the screen.
+        // The row runs from the term box gutter to the right margin: racing, weather and the PC column fill
+        // widgetsWidth(); apply() sets this width again so the row never runs past the screen edge.
         LayoutParams wl = new LayoutParams(px(widgetsWidth(false)), -2, Gravity.END | Gravity.TOP);
         wl.rightMargin = px(32);
         FrameLayout rightContent = new FrameLayout(a);
@@ -395,8 +393,8 @@ final class HomeV29 extends FrameLayout {
         LinearLayout.LayoutParams r2l = new LinearLayout.LayoutParams(-1, -2);
         r2l.topMargin = px(16);
         widgets.addView(r2, r2l);
-        // "racing" is an extra first column, in a fixed-width slot. The row never grows past the
-        // term box (widgetsWidth): weather, pc and ai share what remains, racing sits left of weather.
+        // "racing", weather and the PC column fill the row (widgetsWidth): racing sits left of weather, the PC
+        // column sits right of it. AI credits lives on the PC workspace, not on the home row.
         raceBox = widget(r1, "racing", 0);
         raceBody = vbox();
         raceBox.addView(raceBody, new LinearLayout.LayoutParams(-1, -2));
@@ -413,17 +411,17 @@ final class HomeV29 extends FrameLayout {
         macBox.addOnLayoutChangeListener((v, l, top, r, bottom, ol, ot, or, ob) -> {
             if (bottom - top != ob - ot && cfg != null && editPanel == null) post(() -> applyPanelPos(cfg));
         });
-        // Fork: ai credits stays in the top-right row next to weather (upstream 2.22 moved it under the term box,
-        // which puts it in the top-left corner over the radar when the radar replaces the term box).
-        BoxView ai = widget(r1, "ai credits · pc", 16);
-        // Keep the PC and AI panels one column wide. Give Weather the 80 px used to fill the left gutter.
-        float colWidth = sideColWidth(false);
+        // Racing, weather and the PC column share the row without weights; applyRaceColumns() sizes them.
+        float sideW = sideColWidth(false);
+        LinearLayout.LayoutParams rxl = (LinearLayout.LayoutParams) raceBox.getLayoutParams();
+        rxl.width = px(raceColWidth());
+        rxl.weight = 0f;
         LinearLayout.LayoutParams wxl = (LinearLayout.LayoutParams) wxBox.getLayoutParams();
-        wxl.width = px(weatherColWidth(false));
+        wxl.width = px(weatherColWidth(true));
         wxl.weight = 0f;
-        for (View col : new View[]{raceBox, pcBox, macBox, ai}) {
+        for (View col : new View[]{pcBox, macBox}) {
             LinearLayout.LayoutParams cl = (LinearLayout.LayoutParams) col.getLayoutParams();
-            cl.width = px(colWidth);
+            cl.width = px(sideW);
             cl.weight = 0f;
         }
         r2.addView(new View(a), new LinearLayout.LayoutParams(0, 1, 2f));
@@ -432,7 +430,6 @@ final class HomeV29 extends FrameLayout {
         depBox = widget(r2, "deploys · pc", 0);
         ((LinearLayout.LayoutParams) depBox.getLayoutParams()).weight = 1f;
         // 2 columns + 1 gap left of the third column: weights 2 : 1 with a 32 px spacer ≈ 3 equal columns, 16 gaps
-        this.aiBoxRef = ai;
         wxTemp = text("", 50, false);
         wxLine1 = line("");
         wxLine2 = line("");
@@ -483,19 +480,6 @@ final class HomeV29 extends FrameLayout {
         pcBox.addView(pcBody, new LinearLayout.LayoutParams(-1, -2));
         macBody = vbox();
         macBox.addView(macBody, new LinearLayout.LayoutParams(-1, -2));
-        aiBody = vbox();
-        aiScroll = new ScrollView(a);
-        aiScroll.setFocusable(false);
-        aiScroll.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        aiScroll.addView(aiBody, new ScrollView.LayoutParams(-1, -2));
-        ai.addView(aiScroll, new LinearLayout.LayoutParams(-1, -2));
-        ai.addOnLayoutChangeListener((v, l, top, r, bottom, ol, ot, or, ob) -> {
-            if ((l != ol || top != ot || bottom != ob) && cfg != null && editPanel == null)
-                post(() -> applyPanelPos(cfg));
-        });
-        term.addOnLayoutChangeListener((v, l, top, r, bottom, ol, ot, or, ob) -> {
-            if (bottom != ob) post(this::positionLeftWidgets);
-        });
         depBody = vbox();
         depBox.addView(depBody, new LinearLayout.LayoutParams(-1, -2));
         remoteRow = hbox();
@@ -519,16 +503,15 @@ final class HomeV29 extends FrameLayout {
         }
         remoteRow.setVisibility(GONE);
         wxBox.setOnClickListener(host::weatherMenu);
-        ai.setOnClickListener(host::aiMenu);
 
         // ---- 3.4 app window: margins 32, padding 20×28 ----
         appWin = new BoxView(a, s, tf);
         appWin.addOnLayoutChangeListener((v, l, top, r, bottom, ol, ot, or, ob) -> {
-            if (top != ot) post(() -> { positionLeftWidgets(); positionRightWidgets(); fitGrid(); });
+            if (top != ot) post(() -> { positionRightWidgets(); fitGrid(); });
         });
         addOnLayoutChangeListener((v, l, top, r, bottom, ol, ot, or, ob) -> {
             if (bottom - top != ob - ot && appWin.getVisibility() != VISIBLE) {
-                post(() -> { positionLeftWidgets(); positionRightWidgets(); fitGrid(); });
+                post(() -> { positionRightWidgets(); fitGrid(); });
             }
         });
         LayoutParams al = new LayoutParams(-1, -2, Gravity.BOTTOM);
@@ -628,7 +611,6 @@ final class HomeV29 extends FrameLayout {
         return b;
     }
 
-    private BoxView aiBoxRef;
 
     // ---------------------------------------------------------------------------------------------------------
 
@@ -802,7 +784,7 @@ final class HomeV29 extends FrameLayout {
                 ws[i].setTextColor(on ? acc : t.fg);
             }
         }
-        for (BoxView b : new BoxView[]{term, wxBox, pcBox, macBox, aiBoxRef, depBox, raceBox, appWin, tvWin, appsWin, pcWin, sysWin, grokbotBox}) {
+        for (BoxView b : new BoxView[]{term, wxBox, pcBox, macBox, depBox, raceBox, appWin, tvWin, appsWin, pcWin, sysWin, grokbotBox}) {
             if (b != null) b.setColors(winBg, t.muted, acc, t.cyan);
         }
         if (barSpacex != null) barSpacex.setTextColor(acc2);
@@ -850,7 +832,7 @@ final class HomeV29 extends FrameLayout {
         for (View b : barIcons) tint(b, t.fgBright);
         tip.setBackgroundColor(Theme.withAlpha(t.bg, 0.98f));
         tip.setTextColor(t.fgBright);
-        for (BoxView b : new BoxView[]{term, radarBox, wxBox, pcBox, macBox, aiBoxRef, depBox, raceBox, appWin, tvWin, appsWin, pcWin, sysWin, grokbotBox}) b.setColors(winBg, t.muted, accent(), t.cyan);
+        for (BoxView b : new BoxView[]{term, radarBox, wxBox, pcBox, macBox, depBox, raceBox, appWin, tvWin, appsWin, pcWin, sysWin, grokbotBox}) b.setColors(winBg, t.muted, accent(), t.cyan);
         barSpacex.setTextColor(accent2());
         barSpacex.setVisibility(c.pluginSpacexTv ? VISIBLE : GONE);
         grokbotEyes.setTextColor(accent());
@@ -869,7 +851,6 @@ final class HomeV29 extends FrameLayout {
         wxBox.setVisibility(c.wWeather ? VISIBLE : GONE);
         pcBox.setVisibility(c.wPc ? VISIBLE : GONE);
         syncStatsColumn();
-        aiBoxRef.setVisibility(classicPanel(activeWs, widgetPage, c.wAi) ? VISIBLE : GONE);   // #192
         raceBox.setVisibility(c.wRacing ? VISIBLE : GONE);
         // weather is the row's first panel when racing is off: no gap in front of it then
         LinearLayout.LayoutParams wxl = (LinearLayout.LayoutParams) wxBox.getLayoutParams();
@@ -884,7 +865,7 @@ final class HomeV29 extends FrameLayout {
         syncRadar();
         appWin.setVisibility(activeWs == 1 && c.wApps ? VISIBLE : GONE);
         if (!c.wApps && zone(act.getCurrentFocus()) == 2) focusDefault();
-        post(() -> { positionLeftWidgets(); positionRightWidgets(); fitGrid(); });
+        post(() -> { positionRightWidgets(); fitGrid(); });
         if (editPanel == null) post(() -> applyPanelPos(c));
         gridName.setTextColor(accent());
         gridHints.setTextColor(t.fg);
@@ -964,14 +945,12 @@ final class HomeV29 extends FrameLayout {
         macBody.removeAllViews();
         nativeMac(mac);
         if (mac != null && macBody.getChildCount() == 0) macBody.addView(line(act.getString(R.string.native_unavailable)));
-        updateAi(aiBody);
-        post(this::positionLeftWidgets);
         updateRacing();
         updateRemote();
         if (activeWs == 4) buildWorkspace();
     }
 
-    /** Fork: the pc / mac column takes no room when both of its panels are off, so ai credits sits next to weather. */
+    /** The pc / mac column takes no room when both of its panels are off. */
     private void syncStatsColumn() {
         boolean any = pcBox.getVisibility() != GONE || macBox.getVisibility() != GONE;
         statsColumn.setVisibility(any ? VISIBLE : GONE);
@@ -985,44 +964,6 @@ final class HomeV29 extends FrameLayout {
 
     private int dockTop() {
         return dockTop(appWin.getVisibility() == VISIBLE, appWin.getTop(), appWin.getTranslationY(), getHeight(), px(16));
-    }
-
-    private void positionLeftWidgets() {
-        if (cfg == null) return;
-        if (aiBoxRef.getParent() != this) {   // fork: ai credits sits in the widgets row, nothing to place
-            LinearLayout.LayoutParams bodyLp = (LinearLayout.LayoutParams) aiScroll.getLayoutParams();
-            if (bodyLp.height != -2) { bodyLp.height = -2; aiScroll.setLayoutParams(bodyLp); }
-            return;
-        }
-        int termTop = Math.round(term.getTop() + term.getTranslationY());
-        int top = term.isShown() && term.getBottom() > 0
-                ? Math.round(term.getBottom() + term.getTranslationY()) + px(16) : px(76);
-        int left = term.isShown() ? Math.round(term.getLeft() + term.getTranslationX()) : px(32);
-        left = Math.max(0, Math.min(Math.max(0, getWidth() - px(640)), left));
-        int dockTop = dockTop();
-        int padding = aiBoxRef.getPaddingTop() + aiBoxRef.getPaddingBottom();
-        boolean above = term.isShown() && dockTop > 0
-                && dockTop - px(16) - top < padding + px(30);
-        if (above) top = Math.max(barHeight() + px(16), termTop - px(16) - padding - aiContentHeight());
-        LayoutParams lp = (LayoutParams) aiBoxRef.getLayoutParams();
-        if (lp.topMargin != top || lp.leftMargin != left) {
-            lp.topMargin = top; lp.leftMargin = left; aiBoxRef.setLayoutParams(lp);
-        }
-        if (dockTop <= 0) return;
-        int bottom = above ? termTop : dockTop;
-        int available = Math.max(0, bottom - px(16) - top
-                - Math.round(aiBoxRef.getTranslationY())
-                - aiBoxRef.getPaddingTop() - aiBoxRef.getPaddingBottom());
-        int height = aiContentHeight() > available ? available : -2;
-        LinearLayout.LayoutParams bodyLp = (LinearLayout.LayoutParams) aiScroll.getLayoutParams();
-        if (bodyLp.height != height) { bodyLp.height = height; aiScroll.setLayoutParams(bodyLp); }
-    }
-
-    private int aiContentHeight() {
-        int width = Math.max(0, px(640) - aiBoxRef.getPaddingLeft() - aiBoxRef.getPaddingRight());
-        aiBody.measure(MeasureSpec.makeMeasureSpec(width, MeasureSpec.EXACTLY),
-                MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED));
-        return aiBody.getMeasuredHeight();
     }
 
     private void positionRightWidgets() {
@@ -1205,7 +1146,7 @@ final class HomeV29 extends FrameLayout {
         View row2 = (View) depBox.getParent();
         row2.setVisibility(depBox.getVisibility());
         boolean above = raceBox.getVisibility() == VISIBLE || wxBox.getVisibility() == VISIBLE || pcBox.getVisibility() == VISIBLE
-                || aiBoxRef.getVisibility() == VISIBLE || depBox.getVisibility() == VISIBLE;
+                || depBox.getVisibility() == VISIBLE;
         LinearLayout.LayoutParams rl = (LinearLayout.LayoutParams) remoteRow.getLayoutParams();
         int top = above ? px(16) : 0;
         if (rl.topMargin != top) {
@@ -1283,7 +1224,12 @@ final class HomeV29 extends FrameLayout {
 
     private static String shortName(Racing.Meeting m) {
         if (m.name.toLowerCase(Locale.ROOT).contains("testing")) return "Testing";
-        return m.name.endsWith(" GP") ? m.name.substring(0, m.name.length() - 3) : m.name;
+        String n = m.name.endsWith(" GP") ? m.name.substring(0, m.name.length() - 3) : m.name;
+        if ("Rolex 24 at Daytona".equals(n)) return "Daytona 24";
+        for (String suffix : new String[]{" International Speedway", " Motor Speedway", " Superspeedway", " Speedway", " Raceway"}) {
+            if (n.endsWith(suffix)) return n.substring(0, n.length() - suffix.length());
+        }
+        return n;
     }
 
     /** 2.15 the followed series (racing.series), each one's meetings. */
@@ -1313,6 +1259,12 @@ final class HomeV29 extends FrameLayout {
         raceBody.addView(raceNextClock);
         tickRaceNext();
         // one row per series: its next race, soonest first; finished seasons go last
+        Paint probePaint = text("", 19, false).getPaint();
+        int seriesW = 0;
+        for (String[] series : Racing.SERIES)
+            seriesW = Math.max(seriesW, (int) Math.ceil(probePaint.measureText(series[1].toLowerCase(Locale.ROOT))));
+        // fixed date/time column: enough for the longest "sun 28 nov 23:59" row, right-aligned down the edge
+        int whenW = (int) Math.ceil(probePaint.measureText("sun 28 nov 23:59"));
         int top = nextRace != null ? 14 : 0;
         List<String> ids = new ArrayList<>();
         for (String id : ORDER) if (all.containsKey(id)) ids.add(id);
@@ -1328,11 +1280,8 @@ final class HomeV29 extends FrameLayout {
                 name = shortName(m);
                 when = rs.dateOnly ? Racing.day(rs.start, Locale.ENGLISH) : Racing.when(rs.start, tz, Locale.ENGLISH);
             }
-            SpannableStringBuilder h = new SpannableStringBuilder();
-            span(h, Racing.label(id).toLowerCase(Locale.ROOT) + "  ", t.accent);
-            span(h, name, left.isEmpty() ? t.fg : t.fgBright);
-            View row = raceRow("", when, t.fgBright, left.isEmpty() ? t.fg : t.fgBright);
-            ((TextView) ((LinearLayout) row).getChildAt(0)).setText(h);
+            int col = left.isEmpty() ? t.fg : t.fgBright;
+            View row = raceRow(Racing.label(id).toLowerCase(Locale.ROOT), name, when, seriesW, whenW, col, col);
             ((LinearLayout.LayoutParams) row.getLayoutParams()).topMargin = px(top > 0 ? top : 6);
             raceBody.addView(row);
             top = 0;
@@ -1345,53 +1294,28 @@ final class HomeV29 extends FrameLayout {
     }
     private static final String[] ORDER = {Racing.F1, Racing.MOTOGP, "imsa", "supercars", "indycar", "wec", "nascar"};
 
-    /** "f1  4 left", then one row per remaining weekend: name … race day and time; this weekend also its next session. */
-    private void raceSeries(String label, List<Racing.Meeting> left, long now, java.util.TimeZone tz, int top, int rows) {
-        SpannableStringBuilder h = new SpannableStringBuilder();
-        span(h, label, t.accent);
-        span(h, left.isEmpty() ? "" : "  " + left.size() + " left", t.fg);
-        TextView head = line("");
-        head.setText(h);
-        head.setTypeface(tfBold);
-        ((LinearLayout.LayoutParams) head.getLayoutParams()).topMargin = px(top);
-        raceBody.addView(head);
-        if (left.isEmpty()) {
-            TextView v = line("season complete");
-            v.setTextColor(t.fg);
-            raceBody.addView(v);
-            return;
-        }
-        for (int i = 0; i < left.size() && i < rows; i++) {
-            Racing.Meeting m = left.get(i);
-            int col = i == 0 ? t.fgBright : t.fg;
-            Racing.Session rs = Racing.race(m);
-            raceBody.addView(raceRow(shortName(m), rs.dateOnly ? Racing.day(rs.start, Locale.ENGLISH) : Racing.when(rs.start, tz, Locale.ENGLISH), col, col));
-            if (i > 0) continue;
-            Racing.Session s = Racing.current(m, now);
-            if (s == null || s == Racing.race(m) && !s.live(now)) continue;
-            boolean live = s.live(now);
-            raceBody.addView(raceRow("  " + (live ? "● live " : "▸ ") + s.code.toLowerCase(Locale.ROOT),
-                    live ? "until " + Racing.when(s.endOrDefault(), tz, Locale.ENGLISH).replaceAll(".* ", "")
-                            : Racing.when(s.start, tz, Locale.ENGLISH),
-                    live ? t.green : t.accent2, live ? t.green : t.fg));
-        }
-    }
-
-    private View raceRow(String name, String when, int nameCol, int whenCol) {
+    private View raceRow(String series, String name, String when, int seriesW, int whenW, int nameCol, int whenCol) {
         LinearLayout r = hbox();
         LinearLayout.LayoutParams l = new LinearLayout.LayoutParams(-1, -2);
         l.topMargin = px(6);
         r.setLayoutParams(l);
+        TextView s = text(series, 19, false);
+        s.setTextColor(t.accent);
+        s.setSingleLine(true);
+        r.addView(s, new LinearLayout.LayoutParams(seriesW, -2));
         TextView n = text(name, 19, false);
         n.setTextColor(nameCol);
         n.setSingleLine(true);
         n.setEllipsize(TextUtils.TruncateAt.END);
-        r.addView(n, new LinearLayout.LayoutParams(0, -2, 1f));
+        LinearLayout.LayoutParams nl = new LinearLayout.LayoutParams(0, -2, 1f);
+        nl.leftMargin = px(14);
+        r.addView(n, nl);
         TextView w = text(when, 19, false);
         w.setTextColor(whenCol);
         w.setSingleLine(true);
-        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(-2, -2);
-        wl.leftMargin = px(10);
+        w.setGravity(Gravity.END);
+        LinearLayout.LayoutParams wl = new LinearLayout.LayoutParams(whenW, -2);
+        wl.leftMargin = px(14);
         r.addView(w, wl);
         return r;
     }
@@ -1725,7 +1649,7 @@ final class HomeV29 extends FrameLayout {
     private void updateAi(LinearLayout aiBody) {
         int width = aiBody.getWidth();   // before removeAllViews: the room the rows had last time (0 the first time)
         aiBody.removeAllViews();
-        BoxView box = aiBody == this.aiBody ? aiBoxRef : aiBody.getParent() instanceof BoxView ? (BoxView) aiBody.getParent() : null;
+        BoxView box = aiBody.getParent() instanceof BoxView ? (BoxView) aiBody.getParent() : null;
         if (box != null) box.setLegend(AI_LEGEND + "pc", px(14), px(18));
         JSONObject pane = nativePane("native-ai");
         aiBody.setAlpha(nativeAlpha(pane));
@@ -1846,7 +1770,6 @@ final class HomeV29 extends FrameLayout {
         }
         term.setVisibility(classicPanel(n, widgetPage, cfg == null || termOn(cfg.wTerm, cfg.wRadar)) ? VISIBLE : GONE);
         syncRadar();
-        aiBoxRef.setVisibility(classicPanel(n, widgetPage, cfg != null && cfg.wAi) ? VISIBLE : GONE);
         rightScroll.setVisibility(classic ? VISIBLE : GONE);
         appWin.setVisibility(home && (cfg == null || cfg.wApps) ? VISIBLE : GONE);
         grokbotBox.setVisibility(home && cfg != null && cfg.wGrokbot && CompanionPlacement.homeTile(cfg.pluginGrokbot, cfg.companionOverlay) ? VISIBLE : GONE);
@@ -2140,7 +2063,7 @@ final class HomeV29 extends FrameLayout {
 
     // ---- v2.10 "Disponi riquadri": move home panels on a 12x8 grid (fractions of the screen: same at 1080p and 4K) ----
     static final int GRID_X = 12, GRID_Y = 8;
-    static final String[] PANEL_IDS = {"term", "weather", "pc", "ai", "deploys", "racing"};
+    static final String[] PANEL_IDS = {"term", "weather", "pc", "deploys", "racing"};
     private View editPanel;
     private String editId;
     private int editCx, editCy, editOldCx, editOldCy;
@@ -2150,7 +2073,6 @@ final class HomeV29 extends FrameLayout {
             case "term": return term;
             case "weather": return wxBox;
             case "pc": return pcBox;
-            case "ai": return aiBoxRef;
             case "deploys": return depBox;
             case "racing": return raceBox;
             default: return null;
@@ -2166,9 +2088,6 @@ final class HomeV29 extends FrameLayout {
             int[] p = c.panelPos.get(id);
             setPanelTranslation(v, p != null ? p[0] * cellW() : 0, p != null ? p[1] * cellH() : 0);
         }
-        int[] savedAi = c.panelPos.get("ai");
-        if (savedAi != null && aiBoxRef.isShown() && getWidth() > 0 && !fits(aiBoxRef, savedAi[0], savedAi[1]))
-            setPanelTranslation(aiBoxRef, 0, 0);
         int[] saved = c.panelPos.get("pc");
         if (saved != null && pcBox.isShown() && getWidth() > 0 && !fits(pcBox, saved[0], saved[1])) {
             int bx = saved[0], by = saved[1], distance = Integer.MAX_VALUE;
@@ -2179,7 +2098,6 @@ final class HomeV29 extends FrameLayout {
             setPanelTranslation(pcBox, distance != Integer.MAX_VALUE ? bx * cellW() : 0,
                     distance != Integer.MAX_VALUE ? by * cellH() : 0);
         }
-        positionLeftWidgets();
     }
 
     private void setPanelTranslation(View v, float x, float y) {
@@ -2204,8 +2122,6 @@ final class HomeV29 extends FrameLayout {
     /** True if the panel at (cx, cy) stays on screen, below the bar, above the app row and off every other panel. */
     private boolean fits(View v, int cx, int cy) {
         android.graphics.RectF r = rectAt(v, cx * cellW(), cy * cellH());
-        if (v == aiBoxRef) r.bottom = Math.max(r.bottom, r.top + aiBoxRef.getPaddingTop()
-                + aiContentHeight() + aiBoxRef.getPaddingBottom());
         if (r.left < 0 || r.right > getWidth() || r.top < barHeight() || r.bottom > getHeight()) return false;
         if (appWin.getVisibility() == VISIBLE && android.graphics.RectF.intersects(r, rectAt(appWin, appWin.getTranslationX(), appWin.getTranslationY()))) return false;
         if (remoteRow.isShown() && android.graphics.RectF.intersects(r, rectAt(remoteRow, 0, 0))) return false;
@@ -2259,7 +2175,6 @@ final class HomeV29 extends FrameLayout {
                 editCx = nx;
                 editCy = ny;
                 editPanel.animate().translationX(nx * cellW()).translationY(ny * cellH()).setDuration(80).start();
-                if (editPanel == term) editPanel.animate().withEndAction(this::positionLeftWidgets);
                 if (editPanel == pcBox) macBox.animate().translationX(nx * cellW()).translationY(ny * cellH()).setDuration(80).start();
                 break;
             }
@@ -2281,7 +2196,6 @@ final class HomeV29 extends FrameLayout {
             setPanelTranslation(v, editOldCx * cellW(), editOldCy * cellH());
         }
         focusApp(lastApp);
-        positionLeftWidgets();
     }
 
     int barHeight() {
@@ -2362,7 +2276,7 @@ final class HomeV29 extends FrameLayout {
     private int zone(View f) {
         for (View v = f; v != null; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
             if (v == bar) return 0;
-            if (v == rightScroll || v == aiBoxRef) return 1;
+            if (v == rightScroll) return 1;
             if (v == row) return 2;
             if (v == grid) return 3;
             if (v == tvWin || v == pcWin || v == sysWin) return 4;
@@ -2580,10 +2494,6 @@ final class HomeV29 extends FrameLayout {
         }
         switch (k) {
             case KeyEvent.KEYCODE_DPAD_UP:
-                if (f == aiBoxRef && aiScroll.canScrollVertically(-1)) {
-                    aiScroll.scrollBy(0, -Math.max(px(30), aiScroll.getHeight() / 2));
-                    return true;
-                }
                 if (f == rightScroll) {
                     if (rightScroll.canScrollVertically(-1))
                         rightScroll.scrollBy(0, -Math.max(px(30), rightScroll.getHeight() / 2));
@@ -2595,17 +2505,12 @@ final class HomeV29 extends FrameLayout {
                 } else if (z == 1) activeWsButton().requestFocus();
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
-                if (f == aiBoxRef && aiScroll.canScrollVertically(1)) {
-                    aiScroll.scrollBy(0, Math.max(px(30), aiScroll.getHeight() / 2));
-                    return true;
-                }
                 if (f == rightScroll && rightScroll.canScrollVertically(1)) {
                     rightScroll.scrollBy(0, Math.max(px(30), rightScroll.getHeight() / 2));
                     return true;
                 }
                 if (z == 1) {
                     // Before the overflow scroll: focusing Deploys scrolls it into view, and Down from Deploys still reaches the scroll.
-                    if (aiDownToDeploys(f == aiBoxRef, depBox.isShown(), depBox.isFocusable()) && depBox.requestFocus()) return true;
                     if (f != rightScroll && rightScroll.isShown() && rightScroll.isFocusable()
                             && rightScroll.requestFocus()) return true;
                     if (appWin.getVisibility() == VISIBLE) focusApp(lastApp);   // #181: no dock, stay
@@ -2631,7 +2536,7 @@ final class HomeV29 extends FrameLayout {
     }
 
     private boolean focusFirstVisible(ViewGroup g) {
-        for (View v : new View[]{raceBox, wxBox, aiBoxRef, pcBox, depBox, rightScroll})
+        for (View v : new View[]{raceBox, wxBox, pcBox, depBox, rightScroll})
             if (v.isShown() && v.isFocusable() && v.requestFocus()) return true;
         return false;
     }
@@ -2791,8 +2696,8 @@ final class HomeV29 extends FrameLayout {
     }
 
     // Home is designed at 1920×1080. The term box is 32+640; a 16 px gutter stays between it and the widgets.
-    static final int HOME_W = 1920, HOME_MARGIN = 32, TERM_W = 640, WIDGET_GAP = 16, WIDGETS_W = 1120, RACE_COL_W = 268,
-            RACE_COL_FULL_W = (WIDGETS_W - 32) / 3;   // 362: the 2.15.0 racing column, where every name fits
+    static final int HOME_W = 1920, HOME_MARGIN = 32, TERM_W = 640, WIDGET_GAP = 16, WIDGETS_W = 1120,
+            RACE_COL_W = 544, WEATHER_COL_W = 372, SIDE_COL_W = 252, TERM_OFF_EXTRA_W = 120;
 
     /** The radar box: the term box's corner and width, down to just above the app row. */
     static final int RADAR_W = TERM_W, RADAR_H = 600;
@@ -2818,41 +2723,46 @@ final class HomeV29 extends FrameLayout {
 
     /**
      * Right-aligned widgets row width in design px: the space from the term box gutter to the right margin (1200),
-     * never the term box. Weather and the paired devices share this space.
+     * never the term box. Racing, weather and the PC column share this space and fill it.
      */
     static int widgetsWidth(boolean racing) {
         return HOME_W - HOME_MARGIN - (HOME_MARGIN + TERM_W + WIDGET_GAP);
     }
 
-    /** With the term box switched off there is nothing to keep clear of: the row may grow left until racing has
-     *  its full 2.15.0 column again (weather, pc and ai keep their widths). */
+    /** With the term/radar box switched off the row grows left a little; racing takes the extra room. */
     static int widgetsWidth(boolean racing, boolean term) {
         if (!racing || term) return widgetsWidth(racing);
-        return widgetsWidth(true) + RACE_COL_FULL_W - RACE_COL_W;
+        return widgetsWidth(true) + TERM_OFF_EXTRA_W;
     }
 
-    /** Racing column: a fixed slot, only when the widget is on. */
+    /** Racing column base width with every panel on; it grows into room freed by other panels. */
     static int raceColWidth() { return RACE_COL_W; }
 
-    /** Racing column given which panels share the row: what the others leave (a switched-off weather, pc or ai
-     *  panel, or no term box, frees room), at least the 268 slot and at most the full column, so place and
-     *  session names ("Abu Dhabi", "▸ fp1  fri 20 nov 07:30") are not cut off when there is space for them. */
+    /** Racing column given which panels share the row (term/radar present, weather on, PC column on). */
+    static int raceColWidth(boolean term, boolean weather, boolean pc) {
+        int w = widgetsWidth(true, term), side = sideColWidth(true);
+        if (!weather && !pc) return w;
+        if (!weather) return w - WIDGET_GAP - side;
+        if (!pc) {
+            int total = w - WIDGET_GAP;
+            int extra = Math.max(0, total - RACE_COL_W - WEATHER_COL_W);
+            return RACE_COL_W + extra * 2 / 3;
+        }
+        int extra = w - (RACE_COL_W + WEATHER_COL_W + side + 2 * WIDGET_GAP);
+        return RACE_COL_W + Math.max(0, extra);
+    }
+
+    /** Kept for callers from before the AI panel left the home row; the AI flag is ignored. */
     static int raceColWidth(boolean term, boolean weather, boolean pc, boolean ai) {
-        int others = (weather ? weatherColWidth(true) + WIDGET_GAP : 0)
-                + ((pc ? 1 : 0) + (ai ? 1 : 0)) * (sideColWidth(true) + WIDGET_GAP);
-        return Math.max(RACE_COL_W, Math.min(RACE_COL_FULL_W, widgetsWidth(true, term) - others));
+        return raceColWidth(term, weather, pc);
     }
 
-    /** PC / AI column; when racing is on, weather keeps an extra 80 px and these three share the rest. */
-    static int sideColWidth(boolean racing) {
-        if (!racing) return (WIDGETS_W - 32) / 3;
-        return (widgetsWidth(true) - RACE_COL_W - 3 * WIDGET_GAP - 80) / 3;
-    }
+    /** PC column (pc and mac panels stacked); weather and racing fill the rest of the row. */
+    static int sideColWidth(boolean racing) { return SIDE_COL_W; }
 
+    /** Weather width when racing is on; with racing off weather fills what the PC column leaves. */
     static int weatherColWidth(boolean racing) {
-        // Fork: AI credits stays in this row, so Weather stays one column + 80 px (upstream 2.23 centers a wider
-        // Weather because it moved AI elsewhere; with AI in the row, three of those columns overflow the screen).
-        return sideColWidth(racing) + 80;
+        return racing ? WEATHER_COL_W : widgetsWidth(false) - WIDGET_GAP - SIDE_COL_W;
     }
 
     /** Left edge of the right-aligned widgets row; must stay to the right of the term box. */
@@ -2861,8 +2771,16 @@ final class HomeV29 extends FrameLayout {
     }
 
     private void applyRaceColumns(LauncherConfig c) {
-        boolean racing = c.wRacing;
-        float raceW = raceColWidth(c.wTerm || c.wRadar, c.wWeather, c.wPc, c.wAi), side = sideColWidth(racing), weather = weatherColWidth(racing);
+        boolean racing = c.wRacing, term = c.wTerm || c.wRadar;
+        float raceW = racing ? raceColWidth(term, c.wWeather, c.wPc) : 0;
+        float side = sideColWidth(racing), weather;
+        if (racing) {
+            if (!c.wWeather) weather = WEATHER_COL_W;
+            else if (!c.wPc) weather = widgetsWidth(true, term) - WIDGET_GAP - raceW;
+            else weather = weatherColWidth(true);
+        } else {
+            weather = c.wPc ? widgetsWidth(false) - WIDGET_GAP - side : widgetsWidth(false);
+        }
         LinearLayout.LayoutParams rl = (LinearLayout.LayoutParams) raceBox.getLayoutParams();
         rl.width = px(raceW);
         rl.weight = 0f;
@@ -2875,7 +2793,7 @@ final class HomeV29 extends FrameLayout {
         LinearLayout.LayoutParams statsLp = (LinearLayout.LayoutParams) statsColumn.getLayoutParams();
         statsLp.width = px(side);
         statsColumn.setLayoutParams(statsLp);
-        for (View col : new View[]{pcBox, macBox, aiBoxRef}) {
+        for (View col : new View[]{pcBox, macBox}) {
             LinearLayout.LayoutParams cl = (LinearLayout.LayoutParams) col.getLayoutParams();
             cl.width = px(side);
             cl.weight = 0f;
