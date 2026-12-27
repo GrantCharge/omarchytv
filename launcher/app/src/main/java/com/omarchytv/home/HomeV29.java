@@ -126,6 +126,8 @@ final class HomeV29 extends FrameLayout {
     /** "racing": the remaining 2027 F1 and MotoGP weekends (Racing), the top row's first column, left of weather. */
     private final BoxView raceBox;
     private final LinearLayout raceBody;
+    /** Design-px width measured in updateRacing for the current racing rows; 0 uses the RACE_COL_W fallback. */
+    private int raceFitW;
     /** Bar countdown to the next F1 / MotoGP session, ticking every second while Home is attached. */
     private final TextView barRace;
     private final LinearLayout pcBody, macBody, depBody;
@@ -1222,7 +1224,14 @@ final class HomeV29 extends FrameLayout {
         return Racing.zoneLabel(tz);
     }
 
-    static String shortName(Racing.Meeting m) {
+    static String shortName(String series, Racing.Meeting m) {
+        String n = baseShortName(m);
+        // US rounds carry the full state after the city/event; only IMSA, NASCAR and IndyCar use this label.
+        String state = usState(series, m);
+        return state == null ? n : n + ", " + state;
+    }
+
+    private static String baseShortName(Racing.Meeting m) {
         if (m.name.toLowerCase(Locale.ROOT).contains("testing")) {
             // formula1.com names the 2027 F1 pre-season test at Bahrain International Circuit
             // "2027 F1 Pre-Season Testing - Bahrain"; neither cache stores the test location.
@@ -1239,6 +1248,90 @@ final class HomeV29 extends FrameLayout {
         }
         // WEC names the Qatar round "Qatar 1812km" (the race distance), which is too wide for the row.
         return n.replaceFirst("(?i)\\s+\\d+\\s*km$", "");
+    }
+
+    private static String usState(String series, Racing.Meeting m) {
+        if (series == null || m == null) return null;
+        switch (series) {
+            case "imsa": return imsaState(m.slug);
+            case "nascar": return nascarState(m.name);
+            case "indycar": return indycarState(m.slug);
+            default: return null;
+        }
+    }
+
+    private static String imsaState(String slug) {
+        if (slug == null) return null;
+        switch (slug) {
+            case "daytona":
+            case "sebring": return "Florida";
+            case "long-beach":
+            case "laguna-seca": return "California";
+            case "detroit": return "Michigan";
+            case "watkins-glen": return "New York";
+            case "road-america": return "Wisconsin";
+            case "vir": return "Virginia";
+            case "indianapolis": return "Indiana";
+            case "road-atlanta": return "Georgia";
+            default: return null;   // ctmp is Bowmanville, Ontario, Canada
+        }
+    }
+
+    private static String indycarState(String slug) {
+        if (slug == null) return null;
+        switch (slug) {
+            case "st-petersburg": return "Florida";
+            case "phoenix": return "Arizona";
+            case "arlington": return "Texas";
+            case "barber": return "Alabama";
+            case "long-beach": return "California";
+            case "kansas": return "Kansas";
+            case "ims-road":
+            case "indy-500": return "Indiana";
+            case "detroit": return "Michigan";
+            case "gateway": return "Illinois";
+            case "road-america": return "Wisconsin";
+            case "mid-ohio": return "Ohio";
+            case "portland": return "Oregon";
+            case "milwaukee-1":
+            case "milwaukee-2": return "Wisconsin";
+            case "laguna-seca": return "California";
+            default: return null;   // barcelona (Spain) and markham (Ontario, Canada)
+        }
+    }
+
+    private static String nascarState(String name) {
+        if (name == null) return null;
+        switch (name.trim()) {
+            case "Daytona International Speedway": return "Florida";
+            case "Atlanta Motor Speedway": return "Georgia";
+            case "Circuit of The Americas": return "Texas";
+            case "Phoenix Raceway": return "Arizona";
+            case "Las Vegas Motor Speedway": return "Nevada";
+            case "Darlington Raceway": return "South Carolina";
+            case "Bristol Motor Speedway": return "Tennessee";
+            case "Martinsville Speedway": return "Virginia";
+            case "Talladega Superspeedway": return "Alabama";
+            case "Texas Motor Speedway": return "Texas";
+            case "Kansas Speedway": return "Kansas";
+            case "Dover Motor Speedway": return "Delaware";
+            case "North Wilkesboro Speedway": return "North Carolina";
+            case "Charlotte Motor Speedway": return "North Carolina";
+            case "Nashville Superspeedway": return "Tennessee";
+            case "Pocono Raceway": return "Pennsylvania";
+            case "Michigan International Speedway": return "Michigan";
+            case "Chicagoland Speedway": return "Illinois";
+            case "Iowa Speedway": return "Iowa";
+            case "Sonoma Raceway": return "California";
+            case "Indianapolis Motor Speedway": return "Indiana";
+            case "San Diego Street Course": return "California";
+            case "World Wide Technology Raceway": return "Illinois";
+            case "Richmond Raceway": return "Virginia";
+            case "Watkins Glen International": return "New York";
+            case "New Hampshire Motor Speedway": return "New Hampshire";
+            case "Homestead-Miami Speedway": return "Florida";
+            default: return null;
+        }
     }
 
     /** 2.15 the followed series (racing.series), each one's meetings. */
@@ -1290,7 +1383,7 @@ final class HomeV29 extends FrameLayout {
             if (!left.isEmpty()) {
                 Racing.Meeting m = left.get(0);
                 Racing.Session rs = Racing.race(m);
-                name = shortName(m);
+                name = shortName(ids.get(i), m);
                 when = rs.dateOnly ? Racing.day(rs.start, Locale.ENGLISH) : Racing.when(rs.start, tz, Locale.ENGLISH);
             }
             names[i] = name;
@@ -1299,9 +1392,22 @@ final class HomeV29 extends FrameLayout {
             nameW = Math.max(nameW, (int) Math.ceil(probePaint.measureText(name)));
             whenW = Math.max(whenW, (int) Math.ceil(probePaint.measureText(when)));
         }
+        // Size the racing panel to the content currently shown (including the next· line and countdown);
+        // later longer event names remeasure on the next refresh, so nothing is clipped.
+        int contentW = seriesW + px(RACE_COL_GAP) + nameW + px(RACE_DATE_GAP) + whenW;
+        if (nextRace != null) {
+            Racing.Next nr = nextRace;
+            String nextPlain = "next · " + Racing.label(nr.series).toLowerCase(Locale.ROOT) + " "
+                    + nr.session.code.toLowerCase(Locale.ROOT) + " · " + shortName(nr.series, nr.meeting);
+            contentW = Math.max(contentW, (int) Math.ceil(raceNext.getPaint().measureText(nextPlain)));
+            contentW = Math.max(contentW, (int) Math.ceil(raceNextClock.getPaint().measureText("999d 23:59:59")));
+        }
+        raceFitW = (int) Math.ceil((contentW + 2 * px(18) + px(RACE_RIGHT_EXTRA)) / s);
+        applyRaceColumns(cfg);
+        int shownRaceW = raceColWidth(cfg.wTerm || cfg.wRadar, cfg.wWeather, cfg.wPc, raceFitW);
         // keep the date/time right after column 2 even if a future event name outgrows the panel (ellipsized instead)
-        int innerW = px(raceColWidth(cfg.wTerm || cfg.wRadar, cfg.wWeather, cfg.wPc)) - 2 * px(18);
-        int nameMax = Math.max(0, innerW - seriesW - px(RACE_COL_GAP) - px(RACE_DATE_GAP) - whenW);
+        int innerW = px(shownRaceW) - 2 * px(18);
+        int nameMax = Math.max(0, innerW - seriesW - px(RACE_DATE_GAP) - px(RACE_COL_GAP) - whenW);
         nameW = Math.min(nameW, nameMax);
         int top = nextRace != null ? 14 : 0;
         for (int i = 0; i < n; i++) {
@@ -1317,7 +1423,7 @@ final class HomeV29 extends FrameLayout {
         return left.isEmpty() ? Long.MAX_VALUE : Racing.race(left.get(0)).start;
     }
     private static final String[] ORDER = {Racing.F1, Racing.MOTOGP, "imsa", "supercars", "indycar", "wec", "nascar"};
-    private static final int RACE_COL_GAP = 14, RACE_DATE_GAP = 20;   // design px between the three columns
+    private static final int RACE_COL_GAP = 14, RACE_DATE_GAP = 20, RACE_RIGHT_EXTRA = 12;   // design px: column gaps and comfortable right pad
 
     private View raceRow(String series, String name, String when, int seriesW, int nameW, int whenW, int nameCol, int whenCol) {
         LinearLayout r = hbox();
@@ -1360,7 +1466,7 @@ final class HomeV29 extends FrameLayout {
         SpannableStringBuilder b = new SpannableStringBuilder();
         span(b, "next · ", t.fg);
         span(b, Racing.label(n.series).toLowerCase(Locale.ROOT) + " " + n.session.code.toLowerCase(Locale.ROOT), t.accent);
-        span(b, " · " + shortName(n.meeting), t.fgBright);
+        span(b, " · " + shortName(n.series, n.meeting), t.fgBright);
         raceNext.setText(b);
         boolean live = n.session.live(now);
         raceNextClock.setText(live ? "● live" : Racing.clock(n.session.start - now));
@@ -1452,7 +1558,7 @@ final class HomeV29 extends FrameLayout {
         }
         SpannableStringBuilder b = new SpannableStringBuilder();
         span(b, Racing.label(n.series) + " ", t.accent);
-        span(b, n.session.code.toLowerCase(Locale.ROOT) + " · " + shortName(n.meeting) + "  ", t.fg);
+        span(b, n.session.code.toLowerCase(Locale.ROOT) + " · " + shortName(n.series, n.meeting) + "  ", t.fg);
         if (n.session.live(now)) span(b, "● live", t.green);
         else span(b, Racing.clock(n.session.start - now), t.fgBright);
         barRace.setText(b);
@@ -2722,11 +2828,12 @@ final class HomeV29 extends FrameLayout {
     }
 
     // Home is designed at 1920×1080. The term box is 32+640; a 16 px gutter stays between it and the widgets.
-    // RACE_COL_W fits the three aligned columns at 19 px (10-char series, 28-char event name such as
-    // "Pre-Season Testing - Bahrain", 17-char date/time), the panel padding and an extra comfortable right pad;
-    // the freed row width goes to weather. The PC-column base row (544+372+252+32) still fills 1200.
+    // RACE_COL_W is the fallback for the longest possible label at 19 px (36-char
+    // "Watkins Glen International, New York" with the 10-char series and 17-char date/time columns,
+    // panel padding and comfortable right pad); updateRacing measures the current rows and shrinks this
+    // to the content actually displayed. The freed row width goes to weather.
     static final int HOME_W = 1920, HOME_MARGIN = 32, TERM_W = 640, WIDGET_GAP = 16, WIDGETS_W = 1120,
-            RACE_COL_W = 696, WEATHER_COL_W = 372, SIDE_COL_W = 252, TERM_OFF_EXTRA_W = 120;
+            RACE_COL_W = 786, WEATHER_COL_W = 372, SIDE_COL_W = 252, TERM_OFF_EXTRA_W = 120;
 
     /** The radar box: the term box's corner and width, down to just above the app row. */
     static final int RADAR_W = TERM_W, RADAR_H = 600;
@@ -2769,14 +2876,19 @@ final class HomeV29 extends FrameLayout {
 
     /** Racing column given which panels share the row (term/radar present, weather on, PC column on). */
     static int raceColWidth(boolean term, boolean weather, boolean pc) {
+        return raceColWidth(term, weather, pc, RACE_COL_W);
+    }
+
+    /** Racing column with a measured content-fit width; weather keeps its base width and takes the rest. */
+    static int raceColWidth(boolean term, boolean weather, boolean pc, int fitW) {
         int w = widgetsWidth(true, term), side = sideColWidth(true);
         if (!weather && !pc) return w;
         if (!weather) return w - WIDGET_GAP - side;
         // Without the PC column racing keeps just the width its content needs; weather gets the rest.
-        if (!pc) return RACE_COL_W;
+        if (!pc) return Math.min(fitW, Math.max(0, w - WIDGET_GAP - WEATHER_COL_W));
         // With the PC column, keep the weather panel at its base width and fit racing in the room left.
         int room = w - 2 * WIDGET_GAP - side - WEATHER_COL_W;
-        return Math.min(RACE_COL_W, Math.max(0, room));
+        return Math.min(fitW, Math.max(0, room));
     }
 
     /** Kept for callers from before the AI panel left the home row; the AI flag is ignored. */
@@ -2799,7 +2911,8 @@ final class HomeV29 extends FrameLayout {
 
     private void applyRaceColumns(LauncherConfig c) {
         boolean racing = c.wRacing, term = c.wTerm || c.wRadar;
-        float raceW = racing ? raceColWidth(term, c.wWeather, c.wPc) : 0;
+        int fitW = raceFitW > 0 ? raceFitW : RACE_COL_W;
+        float raceW = racing ? raceColWidth(term, c.wWeather, c.wPc, fitW) : 0;
         float side = sideColWidth(racing), weather;
         if (racing) {
             if (!c.wWeather) weather = WEATHER_COL_W;

@@ -216,16 +216,113 @@ public class RacingTest {
         assertEquals("NASCAR Cup", Racing.label("nascar"));
     }
 
+    private static Racing.Meeting meeting(String slug, String name) {
+        return new Racing.Meeting(slug, name, java.util.Collections.emptyList());
+    }
+
     @Test
     public void racingLabelsShortenWecAndNameTheF1TestLocation() {
-        assertEquals("Qatar", HomeV29.shortName(new Racing.Meeting("qatar-1812km-2027", "Qatar 1812km", java.util.Collections.emptyList())));
-        assertEquals("Qatar", HomeV29.shortName(new Racing.Meeting("qatar", "Qatar 1812 km", java.util.Collections.emptyList())));
-        assertEquals("6 Hours of Imola", HomeV29.shortName(new Racing.Meeting("imola", "6 Hours of Imola", java.util.Collections.emptyList())));
-        assertEquals("24 Hours of Le Mans", HomeV29.shortName(new Racing.Meeting("le-mans", "24 Hours of Le Mans", java.util.Collections.emptyList())));
+        assertEquals("Qatar", HomeV29.shortName("wec", meeting("qatar-1812km-2027", "Qatar 1812km")));
+        assertEquals("Qatar", HomeV29.shortName("wec", meeting("qatar", "Qatar 1812 km")));
+        assertEquals("6 Hours of Imola", HomeV29.shortName("wec", meeting("imola", "6 Hours of Imola")));
+        assertEquals("24 Hours of Le Mans", HomeV29.shortName("wec", meeting("le-mans", "24 Hours of Le Mans")));
         assertEquals("Pre-Season Testing - Bahrain",
-                HomeV29.shortName(new Racing.Meeting("pre-season-testing", "Pre-Season Testing", java.util.Collections.emptyList())));
+                HomeV29.shortName("f1", meeting("pre-season-testing", "Pre-Season Testing")));
         assertEquals("Pre-Season Testing",
-                HomeV29.shortName(new Racing.Meeting("other-test", "Testing", java.util.Collections.emptyList())));
-        assertEquals("São Paulo", HomeV29.shortName(new Racing.Meeting("sao-paulo", "São Paulo GP", java.util.Collections.emptyList())));
+                HomeV29.shortName("f1", meeting("other-test", "Testing")));
+        assertEquals("São Paulo", HomeV29.shortName("f1", meeting("sao-paulo", "São Paulo GP")));
+    }
+
+    @Test
+    public void americanSeriesLabelsAppendTheFullUsState() {
+        // IMSA: US venues get the state; Canadian Tire Motorsport Park (Ontario) stays without one
+        assertEquals("Daytona 24, Florida", HomeV29.shortName("imsa", meeting("daytona", "Rolex 24 at Daytona")));
+        assertEquals("12 Hours of Sebring, Florida", HomeV29.shortName("imsa", meeting("sebring", "12 Hours of Sebring")));
+        assertEquals("Long Beach, California", HomeV29.shortName("imsa", meeting("long-beach", "Long Beach")));
+        assertEquals("Laguna Seca, California", HomeV29.shortName("imsa", meeting("laguna-seca", "Laguna Seca")));
+        assertEquals("Detroit, Michigan", HomeV29.shortName("imsa", meeting("detroit", "Detroit")));
+        assertEquals("Six Hours of The Glen, New York", HomeV29.shortName("imsa", meeting("watkins-glen", "Six Hours of The Glen")));
+        assertEquals("Canadian Tire Motorsport Park", HomeV29.shortName("imsa", meeting("ctmp", "Canadian Tire Motorsport Park")));
+        assertEquals("Road America, Wisconsin", HomeV29.shortName("imsa", meeting("road-america", "Road America")));
+        assertEquals("VIRginia International, Virginia", HomeV29.shortName("imsa", meeting("vir", "VIRginia International Raceway")));
+        assertEquals("Indianapolis, Indiana", HomeV29.shortName("imsa", meeting("indianapolis", "Indianapolis")));
+        assertEquals("Petit Le Mans, Georgia", HomeV29.shortName("imsa", meeting("road-atlanta", "Petit Le Mans")));
+
+        // NASCAR Cup: every 2027 track in the bundled snapshot
+        assertEquals("Daytona, Florida", HomeV29.shortName("nascar", meeting("5697", "Daytona International Speedway")));
+        assertEquals("Atlanta, Georgia", HomeV29.shortName("nascar", meeting("5701", "Atlanta Motor Speedway")));
+        assertEquals("Circuit of The Americas, Texas", HomeV29.shortName("nascar", meeting("5702", "Circuit of The Americas")));
+        assertEquals("Phoenix, Arizona", HomeV29.shortName("nascar", meeting("5703", "Phoenix Raceway")));
+        assertEquals("Las Vegas, Nevada", HomeV29.shortName("nascar", meeting("5704", "Las Vegas Motor Speedway")));
+        assertEquals("Darlington, South Carolina", HomeV29.shortName("nascar", meeting("5705", "Darlington Raceway")));
+        assertEquals("Bristol, Tennessee", HomeV29.shortName("nascar", meeting("5707", "Bristol Motor Speedway")));
+        assertEquals("Martinsville, Virginia", HomeV29.shortName("nascar", meeting("5706", "Martinsville Speedway")));
+        assertEquals("Talladega, Alabama", HomeV29.shortName("nascar", meeting("5709", "Talladega Superspeedway")));
+        assertEquals("Texas, Texas", HomeV29.shortName("nascar", meeting("5710", "Texas Motor Speedway")));
+        assertEquals("Kansas, Kansas", HomeV29.shortName("nascar", meeting("5708", "Kansas Speedway")));
+        assertEquals("Dover, Delaware", HomeV29.shortName("nascar", meeting("5712", "Dover Motor Speedway")));
+        assertEquals("North Wilkesboro, North Carolina", HomeV29.shortName("nascar", meeting("5721", "North Wilkesboro Speedway")));
+        assertEquals("Charlotte, North Carolina", HomeV29.shortName("nascar", meeting("5713", "Charlotte Motor Speedway")));
+        assertEquals("Nashville, Tennessee", HomeV29.shortName("nascar", meeting("5714", "Nashville Superspeedway")));
+        assertEquals("Pocono, Pennsylvania", HomeV29.shortName("nascar", meeting("5716", "Pocono Raceway")));
+        assertEquals("Michigan, Michigan", HomeV29.shortName("nascar", meeting("5715", "Michigan International Speedway")));
+        assertEquals("Chicagoland, Illinois", HomeV29.shortName("nascar", meeting("5719", "Chicagoland Speedway")));
+        assertEquals("Iowa, Iowa", HomeV29.shortName("nascar", meeting("5723", "Iowa Speedway")));
+        assertEquals("Sonoma, California", HomeV29.shortName("nascar", meeting("5718", "Sonoma Raceway")));
+        assertEquals("Indianapolis, Indiana", HomeV29.shortName("nascar", meeting("5722", "Indianapolis Motor Speedway")));
+        assertEquals("San Diego Street Course, California", HomeV29.shortName("nascar", meeting("5717", "San Diego Street Course")));
+        assertEquals("World Wide Technology, Illinois", HomeV29.shortName("nascar", meeting("5728", "World Wide Technology Raceway")));
+        assertEquals("Richmond, Virginia", HomeV29.shortName("nascar", meeting("5724", "Richmond Raceway")));
+        assertEquals("Watkins Glen International, New York", HomeV29.shortName("nascar", meeting("5711", "Watkins Glen International")));
+        assertEquals("New Hampshire, New Hampshire", HomeV29.shortName("nascar", meeting("5725", "New Hampshire Motor Speedway")));
+        assertEquals("Homestead-Miami, Florida", HomeV29.shortName("nascar", meeting("5736", "Homestead-Miami Speedway")));
+
+        // IndyCar: US rounds get the state; Barcelona (Spain) and Markham (Ontario) do not
+        assertEquals("St. Petersburg, Florida", HomeV29.shortName("indycar", meeting("st-petersburg", "St. Petersburg")));
+        assertEquals("Phoenix, Arizona", HomeV29.shortName("indycar", meeting("phoenix", "Phoenix")));
+        assertEquals("Arlington, Texas", HomeV29.shortName("indycar", meeting("arlington", "Arlington")));
+        assertEquals("Barber, Alabama", HomeV29.shortName("indycar", meeting("barber", "Barber")));
+        assertEquals("Long Beach, California", HomeV29.shortName("indycar", meeting("long-beach", "Long Beach")));
+        assertEquals("Kansas, Kansas", HomeV29.shortName("indycar", meeting("kansas", "Kansas")));
+        assertEquals("Indianapolis Road Course, Indiana", HomeV29.shortName("indycar", meeting("ims-road", "Indianapolis Road Course")));
+        assertEquals("Indianapolis 500, Indiana", HomeV29.shortName("indycar", meeting("indy-500", "Indianapolis 500")));
+        assertEquals("Detroit, Michigan", HomeV29.shortName("indycar", meeting("detroit", "Detroit")));
+        assertEquals("WWT, Illinois", HomeV29.shortName("indycar", meeting("gateway", "WWT Raceway")));
+        assertEquals("Road America, Wisconsin", HomeV29.shortName("indycar", meeting("road-america", "Road America")));
+        assertEquals("Mid-Ohio, Ohio", HomeV29.shortName("indycar", meeting("mid-ohio", "Mid-Ohio")));
+        assertEquals("Barcelona", HomeV29.shortName("indycar", meeting("barcelona", "Barcelona")));
+        assertEquals("Portland, Oregon", HomeV29.shortName("indycar", meeting("portland", "Portland")));
+        assertEquals("Markham", HomeV29.shortName("indycar", meeting("markham", "Markham")));
+        assertEquals("Milwaukee Race 1, Wisconsin", HomeV29.shortName("indycar", meeting("milwaukee-1", "Milwaukee Race 1")));
+        assertEquals("Milwaukee Race 2, Wisconsin", HomeV29.shortName("indycar", meeting("milwaukee-2", "Milwaukee Race 2")));
+        assertEquals("Laguna Seca, California", HomeV29.shortName("indycar", meeting("laguna-seca", "Laguna Seca")));
+    }
+
+    @Test
+    public void otherSeriesNeverGetAUsState() {
+        assertEquals("Miami", HomeV29.shortName("f1", meeting("miami", "Miami GP")));
+        assertEquals("Americas", HomeV29.shortName("motogp", meeting("usa", "Americas GP")));
+        assertEquals("Lone Star Le Mans", HomeV29.shortName("wec", meeting("austin", "Lone Star Le Mans")));
+        assertEquals("Adelaide 500", HomeV29.shortName("supercars", meeting("adelaide", "Adelaide 500")));
+    }
+
+    @Test
+    public void everyUsSnapshotRoundHasAStateAndNoAbbreviation() throws Exception {
+        JSONObject a = asset();
+        for (String series : new String[]{"imsa", "indycar"}) {
+            for (Racing.Meeting m : Racing.parse(a.getJSONArray(series))) {
+                String label = HomeV29.shortName(series, m);
+                boolean nonUs = ("imsa".equals(series) && "ctmp".equals(m.slug))
+                        || ("indycar".equals(series) && ("barcelona".equals(m.slug) || "markham".equals(m.slug)));
+                if (nonUs) assertFalse(label, label.contains(", "));
+                else assertTrue(label, label.contains(", "));
+                assertFalse(label, label.matches(".*, [A-Z]{2}$"));
+            }
+        }
+        for (Racing.Meeting m : Racing.parse(a.getJSONArray("nascar"))) {
+            String label = HomeV29.shortName("nascar", m);
+            assertTrue(label, label.contains(", "));
+            assertFalse(label, label.matches(".*, [A-Z]{2}$"));
+        }
     }
 }
