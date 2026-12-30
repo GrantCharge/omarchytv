@@ -178,6 +178,7 @@ public final class OmarchyLink implements LinkServer.Host {
 
     static void setHomeVisible(boolean v) {
         homeVisible = v;
+        if (v) screensaver = false;   // #208: Home is visibly in front, never leave screensaver stuck true
         OmarchyLink r = runtime;
         if (v && r != null && r.app != null) Wrapped.theme(r.app);   // v2.24 Wrapped: the theme of the day
         statusChanged();
@@ -424,6 +425,20 @@ public final class OmarchyLink implements LinkServer.Host {
                 .putExtra(AgentQuestionActivity.EXTRA_DETAIL, q[4]).putExtra(AgentQuestionActivity.EXTRA_RISK, q[5]));
     }
 
+    /** Send redacted diagnostics to the connected PC over Link. Returns null when sent, else "not_connected" or "busy". */
+    static String sendDiagnostics(Context c) {
+        OmarchyLink r = runtime;
+        if (r == null || !r.live()) return "not_connected";
+        JSONObject raw = systemInfo(c);
+        java.util.List<String> names = new java.util.ArrayList<>();
+        for (LinkStore.Pc pc : pcs()) if (pc.name != null && !pc.name.isEmpty()) names.add(pc.name);
+        LauncherConfig cfg = LauncherConfig.get(c);
+        if (cfg.promptUser != null && !"user".equalsIgnoreCase(cfg.promptUser)) names.add(cfg.promptUser);
+        if (cfg.promptHost != null && !"omarchytv".equalsIgnoreCase(cfg.promptHost)) names.add(cfg.promptHost);
+        JSONObject safe = DiagnosticsRedactor.redact(raw, names);
+        return r.server.sendDiagnostics(safe);
+    }
+
     /** v2.21 Settings › System info: the same as /v1/diagnostics, with whole-server numbers when Link runs. */
     static JSONObject systemInfo(Context c) {
         OmarchyLink r = runtime;
@@ -514,6 +529,18 @@ public final class OmarchyLink implements LinkServer.Host {
         bg.execute(() -> {
             try {
                 r.server.screenMirror(start);
+            } catch (Exception ignored) {
+            }
+        });
+    }
+
+    /** v2.26 PC control mode: forward one remote key name to the paired PC(s). Fire and forget. */
+    static void pcRemoteKey(String key) {
+        OmarchyLink r = runtime;
+        if (r == null || !r.live() || key == null) return;
+        bg.execute(() -> {
+            try {
+                r.server.broadcast("pc_remote_key", new JSONObject().put("key", key));
             } catch (Exception ignored) {
             }
         });
@@ -1235,6 +1262,18 @@ public final class OmarchyLink implements LinkServer.Host {
     }
 
     @Override
+    public void termUpdate(String title, String text) {
+        TermMirrorActivity.updateFromLink(app, title, text);
+    }
+
+    public void termStop() {
+        TermMirrorActivity.stopFromLink();
+    }
+
+    public JSONObject typeText(String text, boolean submit, boolean append) {
+        return TextInject.inject(text, submit, append);
+    }
+
     public int key(String key) {
         AudioManager am = app.getSystemService(AudioManager.class);
         switch (key) {
@@ -1264,6 +1303,7 @@ public final class OmarchyLink implements LinkServer.Host {
                 return OmarchyRemote.lock() ? 200 : 409;
             case "settings":
                 main.post(() -> {
+                    HomeOverride.pass();
                     try {
                         app.startActivity(new Intent(android.provider.Settings.ACTION_SETTINGS).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
                     } catch (RuntimeException e) {
@@ -1474,7 +1514,7 @@ public final class OmarchyLink implements LinkServer.Host {
             }
             return "deferred";
         }
-        main.post(() -> android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_LONG).show());
+        main.post(() -> SafeToast.show(app, msg, android.widget.Toast.LENGTH_LONG));
         if (!"info".equals(level) && LauncherConfig.get(app).notifySound) chime("alert".equals(level));
         return "shown";
     }
@@ -1539,7 +1579,7 @@ public final class OmarchyLink implements LinkServer.Host {
         }
         if (n == 0) return;
         if (n > 3) b.insert(0, "+" + (n - 3) + "\n");
-        android.widget.Toast.makeText(c.getApplicationContext(), b.toString(), android.widget.Toast.LENGTH_LONG).show();
+        SafeToast.show(c.getApplicationContext(), b.toString(), android.widget.Toast.LENGTH_LONG);
     }
 
     @Override
@@ -1607,7 +1647,7 @@ public final class OmarchyLink implements LinkServer.Host {
             } catch (RuntimeException e) {
                 Log.w(TAG, "ask: " + e);
             }
-            android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_LONG).show();   // seen even if the dialog waits for Home
+            SafeToast.show(app, msg, android.widget.Toast.LENGTH_LONG);   // seen even if the dialog waits for Home
         });
         log("question from " + from);
         return null;
@@ -1763,6 +1803,7 @@ public final class OmarchyLink implements LinkServer.Host {
             case "cinemarchy": c = CinemarchyActivity.class; break;
             case "arcade": c = ArcadeActivity.class; break;
             case "office": c = OfficeActivity.class; break;
+            case "screensaver": c = ScreensaverPreviewActivity.class; break;
             case "live":   // v2.22 AI LIVE, and the night's replay
             case "replay": {
                 boolean rp = "replay".equals(target);
@@ -1967,7 +2008,18 @@ public final class OmarchyLink implements LinkServer.Host {
 
     @Override
     public void onEvent(String pcId, String type, JSONObject data) {
-        if ("living".equals(type)) {   // v2.14: kept for the screensaver page, not an event for the UI
+        if ("on_air".equals(type)) {
+            LauncherConfig cur = LauncherConfig.get(app);
+            if (!cur.onAir) return;
+            boolean changed = OnAir.update(data);
+            if (changed && cur.onAirHue) {
+                if (OnAir.isActive()) com.omarchytv.home.lights.Lights.push(app, 0xFFE53935, 0xFFE53935, 0xFF220000, 90, false);
+                else AmbilightController.syncTheme(app);
+            }
+            emit(type, data);
+            return;
+        }
+                if ("living".equals(type)) {   // v2.14: kept for the screensaver page, not an event for the UI
             Living.set(data);
             return;
         }
@@ -1979,7 +2031,7 @@ public final class OmarchyLink implements LinkServer.Host {
             if (!LauncherConfig.get(app).agentAlert) return;
             String name = data.optString("name", "agent"), what = data.optString("text", "");
             String msg = app.getString(R.string.agent_alert, name.length() > 40 ? name.substring(0, 40) : name, what.length() > 80 ? what.substring(0, 80) : what);
-            main.post(() -> android.widget.Toast.makeText(app, msg, android.widget.Toast.LENGTH_LONG).show());
+            main.post(() -> SafeToast.show(app, msg, android.widget.Toast.LENGTH_LONG));
             emit(type, data);
             return;
         }

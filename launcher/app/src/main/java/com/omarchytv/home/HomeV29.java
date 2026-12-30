@@ -101,6 +101,7 @@ final class HomeV29 extends FrameLayout {
     // bar
     private final FrameLayout bar;
     private final TextView clock;
+    private TextView onAirPill;
     private final TextView[] ws = new TextView[5];
     private final View menuBtn;
     private final List<View> barIcons = new ArrayList<>();
@@ -118,6 +119,10 @@ final class HomeV29 extends FrameLayout {
     /** v2.22 #157 the widget grid and the widget page on screen (0 = the classic Home panels). */
     private final WidgetGrid wgrid;
     private int widgetPage;
+    /** #208: keep the active widget page across genuine Activity.recreate() calls. */
+    private static int savedWidgetPage = -1;
+    /** #210: optional custom widgets marked classicHome=true, shown in the right column on Classic Home. */
+    private LinearLayout classicCustomBox;
     /** v2.22 #159 the page navigator, and the last "show this page" from an agent already handled. */
     private final PageNavigator wnav;
     private long agentShowSeen = -1;
@@ -191,7 +196,11 @@ final class HomeV29 extends FrameLayout {
         LinearLayout left = hbox();
         left.setPadding(px(32), 0, 0, 0);
         bar.addView(left, new LayoutParams(-2, -1, Gravity.START));
-        menuBtn = iconButton(R.drawable.ln_menu, 44, 24);
+        menuBtn = iconButton(R.drawable.omarchy_icon, 44, 24);   // Omarchy's small logo, as on Omarchy's Waybar
+        // Native pixel size of the 27x26-cell icon (viewport 54x52): one cell = 1 px at 1080p, so it stays crisp.
+        ImageView menuIcon = (ImageView) ((ViewGroup) menuBtn).getChildAt(0);
+        menuIcon.setScaleType(ImageView.ScaleType.FIT_XY);   // drawable is declared 18x18dp (square); keep the 54:52 shape
+        menuIcon.setLayoutParams(new LayoutParams(px(27), px(26), Gravity.CENTER));
         left.addView(menuBtn);
         menuBtn.setOnClickListener(v -> host.openSettings(v));
         for (int i = 0; i < 5; i++) {
@@ -214,6 +223,12 @@ final class HomeV29 extends FrameLayout {
         left.addView(barRace, brl);
         clock = text("", 22, false);
         bar.addView(clock, new LayoutParams(-2, -2, Gravity.CENTER));
+        onAirPill = text("", 16, true);
+        onAirPill.setPadding(px(12), px(4), px(12), px(4));
+        onAirPill.setVisibility(GONE);
+        LayoutParams oal = new LayoutParams(-2, -2, Gravity.CENTER_VERTICAL | Gravity.END);
+        oal.rightMargin = px(320);
+        bar.addView(onAirPill, oal);
         LinearLayout right = hbox();
         right.setPadding(0, 0, px(32) - px(13), 0);
         bar.addView(right, new LayoutParams(-2, -1, Gravity.END));
@@ -326,6 +341,9 @@ final class HomeV29 extends FrameLayout {
         wl.rightMargin = px(32);
         FrameLayout rightContent = new FrameLayout(a);
         rightContent.setClipChildren(false);
+        classicCustomBox = new LinearLayout(a);
+        classicCustomBox.setOrientation(LinearLayout.VERTICAL);
+        classicCustomBox.setVisibility(GONE);
         rightContent.addView(widgets, wl);
         rightScroll = new ScrollView(a) {
             @Override protected void dispatchDraw(android.graphics.Canvas canvas) {
@@ -392,6 +410,7 @@ final class HomeV29 extends FrameLayout {
         setClipChildren(false);
         r1.setBaselineAligned(false);
         widgets.addView(r1, new LinearLayout.LayoutParams(-1, -2));
+        widgets.addView(classicCustomBox, new LinearLayout.LayoutParams(-1, -2));
         LinearLayout.LayoutParams r2l = new LinearLayout.LayoutParams(-1, -2);
         r2l.topMargin = px(16);
         widgets.addView(r2, r2l);
@@ -787,11 +806,11 @@ final class HomeV29 extends FrameLayout {
             }
         }
         for (BoxView b : new BoxView[]{term, wxBox, pcBox, macBox, depBox, raceBox, appWin, tvWin, appsWin, pcWin, sysWin, grokbotBox}) {
-            if (b != null) b.setColors(winBg, t.muted, acc, t.cyan);
+            if (b != null) b.setColors(winBg, t.muted, acc, t.readableText(t.cyan));
         }
         if (barSpacex != null) barSpacex.setTextColor(acc2);
         if (grokbotEyes != null) grokbotEyes.setTextColor(acc);
-        if (remoteBox != null) for (BoxView b : remoteBox) if (b != null) b.setColors(winBg, t.muted, acc, t.cyan);
+        if (remoteBox != null) for (BoxView b : remoteBox) if (b != null) b.setColors(winBg, t.muted, acc, t.readableText(t.cyan));
         if (gridName != null) gridName.setTextColor(acc);
         if (termLogo != null) termLogo.setTextColor(acc);
         if (appName != null) appName.setTextColor(acc);
@@ -804,7 +823,18 @@ final class HomeV29 extends FrameLayout {
         cfg = c;
         t = Theme.cur();
         wgrid.set(c != null ? c.gridWidgets : null, t);
-        if (c != null && widgetPage > 0 && widgetPage > com.omarchytv.home.link.HomePages.total(c.pagesRoot)) widgetPage = 0;
+        if (c != null) {
+            int totalPages = com.omarchytv.home.link.HomePages.total(c.pagesRoot);
+            if (savedWidgetPage >= 0) {
+                widgetPage = savedWidgetPage <= totalPages ? savedWidgetPage : 0;
+            } else if (widgetPage == 0 && c.homeStartPage > 0 && hasWidgetPages() && c.homeStartPage <= totalPages) {
+                widgetPage = c.homeStartPage;
+                savedWidgetPage = widgetPage;
+                com.omarchytv.home.link.HomePages.shown = widgetPage;
+            }
+            if (widgetPage > 0 && widgetPage > totalPages) widgetPage = 0;
+            renderClassicCustomWidgets(c);
+        }
         if (c != null) {   // #158 tv_page_show: an agent asked for a page (once per request; not the old one at start)
             if (agentShowSeen < 0) agentShowSeen = c.widgetPageShowAt;
             else if (c.widgetPageShowAt > agentShowSeen) {
@@ -834,7 +864,7 @@ final class HomeV29 extends FrameLayout {
         for (View b : barIcons) tint(b, t.fgBright);
         tip.setBackgroundColor(Theme.withAlpha(t.bg, 0.98f));
         tip.setTextColor(t.fgBright);
-        for (BoxView b : new BoxView[]{term, radarBox, wxBox, pcBox, macBox, depBox, raceBox, appWin, tvWin, appsWin, pcWin, sysWin, grokbotBox}) b.setColors(winBg, t.muted, accent(), t.cyan);
+        for (BoxView b : new BoxView[]{term, radarBox, wxBox, pcBox, macBox, depBox, raceBox, appWin, tvWin, appsWin, pcWin, sysWin, grokbotBox}) b.setColors(winBg, t.muted, accent(), t.readableText(t.cyan));
         barSpacex.setTextColor(accent2());
         barSpacex.setVisibility(c.pluginSpacexTv ? VISIBLE : GONE);
         grokbotEyes.setTextColor(accent());
@@ -848,7 +878,7 @@ final class HomeV29 extends FrameLayout {
                 : gbMsg != null ? " " + gbMsg : " companion · ask");
         // The floating face is the one companion: this "companion · ask" tile only stands in when it is off.
         grokbotBox.setVisibility(activeWs == 1 && c.wGrokbot && CompanionPlacement.homeTile(c.pluginGrokbot, c.companionOverlay) ? VISIBLE : GONE);
-        for (BoxView b : remoteBox) b.setColors(winBg, t.muted, accent(), t.cyan);
+        for (BoxView b : remoteBox) b.setColors(winBg, t.muted, accent(), t.readableText(t.cyan));
         // v2.10: every home widget can be switched off (Settings → Widgets); the clock lives only in the bar.
         wxBox.setVisibility(c.wWeather ? VISIBLE : GONE);
         pcBox.setVisibility(c.wPc ? VISIBLE : GONE);
@@ -876,7 +906,7 @@ final class HomeV29 extends FrameLayout {
         appWin.setLegend(null, px(20), px(28));
         // fastfetch
         SpannableStringBuilder p = new SpannableStringBuilder();
-        span(p, c.promptUser + "@" + c.promptHost, t.green);
+        span(p, c.promptUser + "@" + c.promptHost, t.readableText(t.green));
         span(p, ":", t.fg);
         span(p, "~", t.accent);
         span(p, "$ ", t.fg);
@@ -919,7 +949,75 @@ final class HomeV29 extends FrameLayout {
     void data(LauncherConfig c) {
         if (c == null) return;
         cfg = c;
+        wgrid.set(c.gridWidgets, t);
+        int totalPages = com.omarchytv.home.link.HomePages.total(c.pagesRoot);
+        if (widgetPage > 0 && widgetPage > totalPages) showWidgetPage(0, "remote");
+        else {
+            wnav.set(widgetPages(), widgetPage, t);
+            if (widgetPage > 0) fitGrid();
+        }
+        if (agentShowSeen < 0) agentShowSeen = c.widgetPageShowAt;
+        else if (c.widgetPageShowAt > agentShowSeen) {
+            agentShowSeen = c.widgetPageShowAt;
+            int p = c.widgetPageCurrent;
+            post(() -> {
+                if (activeWs != 1) host.showWorkspace(1);
+                showWidgetPage(p, "agent");
+            });
+        }
+        renderClassicCustomWidgets(c);
         refresh();
+    }
+
+    /** #210: render custom grid widgets marked classicHome=true neatly in the Classic Home column. */
+    private void renderClassicCustomWidgets(LauncherConfig c) {
+        if (classicCustomBox == null || t == null) return;
+        classicCustomBox.removeAllViews();
+        JSONArray cw = com.omarchytv.home.link.HomeWidgets.classicHomeWidgets(c != null ? c.gridWidgets : null);
+        if (cw.length() == 0) {
+            classicCustomBox.setVisibility(GONE);
+            return;
+        }
+        classicCustomBox.setVisibility(VISIBLE);
+        for (int i = 0; i < cw.length(); i++) {
+            JSONObject w = cw.optJSONObject(i);
+            if (w == null) continue;
+            JSONObject d = w.optJSONObject("data");
+            if (d == null) d = new JSONObject();
+            BoxView card = new BoxView(act, s, tf);
+            String title = w.optString("title", w.optString("id", "widget"));
+            String icon = w.optString("icon", "");
+            card.setLegend(icon.isEmpty() ? title : icon + " " + title, px(14), px(18));
+            card.setColors(Color.argb(224, Color.red(t.bg), Color.green(t.bg), Color.blue(t.bg)), t.muted, accent(), t.readableText(t.cyan));
+            String type = w.optString("type", "");
+            String bodyText = "";
+            if ("stat".equals(type)) {
+                bodyText = d.optString("value", "") + (d.optString("unit", "").isEmpty() ? "" : " " + d.optString("unit", ""));
+                if (!d.optString("delta", "").isEmpty()) bodyText += "  (" + d.optString("delta") + ")";
+            } else if ("text".equals(type)) {
+                bodyText = d.optString("text", "");
+            } else if ("list".equals(type)) {
+                JSONArray items = d.optJSONArray("items");
+                StringBuilder sb = new StringBuilder();
+                for (int k = 0; items != null && k < items.length() && k < 4; k++) {
+                    JSONObject it = items.optJSONObject(k);
+                    if (it == null) continue;
+                    if (sb.length() > 0) sb.append("\n");
+                    sb.append(it.optString("label", "")).append("  ").append(it.optString("value", ""));
+                }
+                bodyText = sb.toString();
+            } else {
+                bodyText = type;
+            }
+            TextView tv = text(bodyText, 18, "stat".equals(type));
+            tv.setTextColor("stat".equals(type) ? t.fgBright : t.fg);
+            tv.setSingleLine(false);
+            tv.setMaxLines(4);
+            card.addView(tv);
+            LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(px(weatherColWidth(c.wRacing)), -2);
+            cl.topMargin = px(16);
+            classicCustomBox.addView(card, cl);
+        }
     }
 
     /** Clock, fastfetch line, widgets; cheap (in-memory reads + small cached files). */
@@ -929,6 +1027,25 @@ final class HomeV29 extends FrameLayout {
         String d = new SimpleDateFormat("EEE d MMM", loc).format(new Date()).replace(".", "").toLowerCase(loc);
         String h = new SimpleDateFormat(android.text.format.DateFormat.is24HourFormat(act) ? "HH:mm" : "h:mm a", loc).format(new Date());
         clock.setText(d + "  " + h);
+        if (onAirPill != null) {
+            boolean showAir = cfg.onAir && OnAir.isActive();
+            onAirPill.setVisibility(showAir ? VISIBLE : GONE);
+            if (showAir) {
+                onAirPill.setText(OnAir.bannerText(true, OnAir.isMic(), OnAir.isCamera(), act.getString(R.string.on_air_banner)));
+                onAirPill.setTextColor(0xFFFFFFFF);
+                GradientDrawable pillBg = new GradientDrawable();
+                pillBg.setColor(0xFFD32F2F);
+                pillBg.setCornerRadius(px(6));
+                onAirPill.setBackground(pillBg);
+            }
+        }
+        int[] shift = OledCare.pixelShift(System.currentTimeMillis(), cfg.oledPanel);
+        clock.setTranslationX(px(shift[0]));
+        clock.setTranslationY(px(shift[1]));
+        if (editPanel == null) {
+            widgets.setTranslationX(px(shift[0]));
+            widgets.setTranslationY(px(shift[1]));
+        }
         long up = SystemClock.elapsedRealtime() / 60_000L;
         SpannableStringBuilder info = new SpannableStringBuilder();
         span(info, act.getString(R.string.v29_theme) + " ", t.accent);
@@ -1193,10 +1310,22 @@ final class HomeV29 extends FrameLayout {
         }
     };
 
-    /**
-     * #192: the classic Home panels (the terminal and "ai credits · pc") show on workspace 1 only on its classic page.
-     * A widget page hides them; bind() used to show them again because it checked the workspace only.
-     */
+    /** Hide PC-dependent AI credits while no PC is paired (unless a native-ai pane or cached credits exist). */
+    static boolean showAiPanel(int ws, int page, boolean wAi, boolean pcPaired, boolean hasNativeAi, boolean hasAiData) {
+        if (!classicPanel(ws, page, wAi)) return false;
+        return pcPaired || hasNativeAi || hasAiData;
+    }
+
+    /** Public pairing QR payload for this TV (repository skill page + optional LAN fragment, never a token). */
+    static String pairingQrPayload(String baseUrl, String lanIp, int port) {
+        String base = baseUrl == null || baseUrl.isEmpty() ? SkillQr.BASE : baseUrl;
+        return SkillQr.thisTv(base, lanIp, port);
+    }
+
+    private String pairingQrUrl() {
+        return pairingQrPayload(SkillQr.url(act), OmarchyLink.lanIp(), MainActivity.LINK_PORT);
+    }
+
     static boolean classicPanel(int activeWs, int widgetPage, boolean enabled) {
         return enabled && activeWs == 1 && widgetPage == 0;
     }
@@ -1481,7 +1610,7 @@ final class HomeV29 extends FrameLayout {
             if (cfg != null && cfg.pluginRadio) {   // v2.22 #162: the plugin keeps the pill, ready to play
                 if (!"♪ Radio".equals(barRadio.getText().toString())) {
                     SpannableStringBuilder idle = new SpannableStringBuilder();
-                    span(idle, "♪ Radio", t.magenta);
+                    span(idle, "♪ Radio", t.readableText(t.magenta));
                     barRadio.setText(idle);
                 }
                 layoutRadioBar();
@@ -1492,7 +1621,7 @@ final class HomeV29 extends FrameLayout {
             return;
         }
         SpannableStringBuilder b = new SpannableStringBuilder();
-        span(b, rp.playing() ? "♫ " : "‖ ", t.magenta);
+        span(b, rp.playing() ? "♫ " : "‖ ", t.readableText(t.magenta));
         span(b, tr.title, t.fgBright);
         String second = rp.stationId() != null ? rp.icyTitle() : tr.artist;   // a station: its ICY title
         if (!second.isEmpty()) span(b, " — " + second, t.fg);
@@ -1727,7 +1856,28 @@ final class HomeV29 extends FrameLayout {
         pcBody.removeAllViews();
         depBody.removeAllViews();
         JSONObject st = OmarchyLink.connected() ? com.omarchytv.home.link.LinkServer.stats() : null;
-        if (!OmarchyLink.connected()) {
+        if (pcBody == this.pcBody) pcBox.setOnClickListener(host.pcPaired() ? null : v -> host.pairPc());
+        if (!host.pcPaired()) {
+            LinearLayout row = hbox();
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            QrView qr = new QrView(act, pairingQrUrl());
+            LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(px(84), px(84));
+            ql.rightMargin = px(14);
+            row.addView(qr, ql);
+            LinearLayout col = vbox();
+            TextView title = text(act.getString(R.string.v210_pc_link), 18, true);
+            title.setTextColor(t.fgBright);
+            title.setSingleLine(false);
+            col.addView(title);
+            TextView hint = text(act.getString(R.string.pc_pair_home_hint), 16, false);
+            hint.setTextColor(t.fg);
+            hint.setSingleLine(false);
+            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
+            hl.topMargin = px(4);
+            col.addView(hint, hl);
+            row.addView(col, new LinearLayout.LayoutParams(0, -2, 1f));
+            pcBody.addView(row, new LinearLayout.LayoutParams(-1, -2));
+        } else if (!OmarchyLink.connected()) {
             pcBody.addView(offline());
         } else if (st == null) {
             pcBody.addView(line("…"));
@@ -1885,6 +2035,23 @@ final class HomeV29 extends FrameLayout {
         return ws[Math.max(1, pos) - 1];
     }
 
+    /** Page transition duration (170 ms), or 0 when light mode or low-RAM disables transitions. */
+    static int transitionMs(boolean lightMode, boolean lowRam) {
+        return (lightMode || lowRam) ? 0 : 170;
+    }
+
+    private boolean isLowRamDevice() {
+        try {
+            android.app.ActivityManager am = act.getSystemService(android.app.ActivityManager.class);
+            if (am == null) return false;
+            android.app.ActivityManager.MemoryInfo mi = new android.app.ActivityManager.MemoryInfo();
+            am.getMemoryInfo(mi);
+            return LightMode.smallTv(am.isLowRamDevice(), mi.totalMem);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
     void setWorkspace(int n) {
         if (n < 1 || n > 5) return;
         int prev = activeWs;
@@ -1910,15 +2077,17 @@ final class HomeV29 extends FrameLayout {
         pcWin.setVisibility(n == 4 ? VISIBLE : GONE);
         sysWin.setVisibility(n == 5 ? VISIBLE : GONE);
         if (cfg != null) bind(cfg, apps);
-        // Horizontal slide, 120 ms (spec: ≤150 ms); no animation on the first show.
-        if (prev != n) {
+        // Horizontal slide, 170 ms (150-200 ms); automatically off in light mode or on low-RAM TVs.
+        int dur = transitionMs(LightMode.active(act), isLowRamDevice());
+        if (prev != n && dur > 0) {
             boolean right = cfg != null ? cfg.positionOf(n) > cfg.positionOf(prev) : n > prev;
             float dx = (right ? 1 : -1) * px(80);
-            for (View v : new View[]{term, rightScroll, appWin, tvWin, appsWin, pcWin, sysWin}) {
+            android.view.animation.DecelerateInterpolator interp = new android.view.animation.DecelerateInterpolator();
+            for (View v : new View[]{term, rightScroll, appWin, tvWin, appsWin, pcWin, sysWin, wgrid}) {
                 if (v.getVisibility() != VISIBLE) continue;
                 v.setTranslationX(dx);
-                v.setAlpha(0.4f);
-                v.animate().translationX(0).alpha(1f).setDuration(120).start();
+                v.setAlpha(0.35f);
+                v.animate().translationX(0).alpha(1f).setDuration(dur).setInterpolator(interp).start();
             }
         }
         if (home) stopLogo();
@@ -2066,15 +2235,26 @@ final class HomeV29 extends FrameLayout {
         boolean keep = pcWin.hasFocus();
         pcPaneBody.removeAllViews();
         if (!host.pcPaired()) {
+            LinearLayout hero = hbox();
+            hero.setGravity(Gravity.CENTER_VERTICAL);
+            LinearLayout.LayoutParams herol = new LinearLayout.LayoutParams(-1, -2);
+            herol.topMargin = px(20);
+            QrView qr = new QrView(act, pairingQrUrl());
+            LinearLayout.LayoutParams ql = new LinearLayout.LayoutParams(px(148), px(148));
+            ql.rightMargin = px(28);
+            hero.addView(qr, ql);
+            LinearLayout textCol = vbox();
             TextView m = text(act.getString(R.string.v210_pc_link), 34, true);
             m.setTextColor(t.fgBright);
-            LinearLayout.LayoutParams ml = new LinearLayout.LayoutParams(-2, -2);
-            ml.topMargin = px(24);
-            pcPaneBody.addView(m, ml);
+            textCol.addView(m);
             TextView h = line(act.getString(R.string.v210_pc_link_hint));
             h.setTextColor(t.fg);
             h.setSingleLine(false);
-            pcPaneBody.addView(h);
+            LinearLayout.LayoutParams hl = new LinearLayout.LayoutParams(-1, -2);
+            hl.topMargin = px(8);
+            textCol.addView(h, hl);
+            hero.addView(textCol, new LinearLayout.LayoutParams(0, -2, 1f));
+            pcPaneBody.addView(hero, herol);
             LinearLayout actions = hbox();
             LinearLayout.LayoutParams al = new LinearLayout.LayoutParams(-2, -2);
             al.topMargin = px(28);
@@ -2100,7 +2280,7 @@ final class HomeV29 extends FrameLayout {
         pcPaneBody.addView(r, new LinearLayout.LayoutParams(-1, -2));
         BoxView pc = widget(r, "omarchy · pc", 0), ai = widget(r, "ai credits · pc", 24), dep = widget(r, "deploys · pc", 24);
         int winBg = Theme.withAlpha(t.bg, Math.min(0.98f, opacity(cfg) + noBlur()));
-        for (BoxView b : new BoxView[]{pc, ai, dep}) b.setColors(winBg, t.muted, t.accent, t.cyan);
+        for (BoxView b : new BoxView[]{pc, ai, dep}) b.setColors(winBg, t.muted, t.accent, t.readableText(t.cyan));
         LinearLayout pb = vbox(), ab = vbox(), db = vbox();
         pc.addView(pb, new LinearLayout.LayoutParams(-1, -2));
         ai.addView(ab, new LinearLayout.LayoutParams(-1, -2));
@@ -2444,6 +2624,7 @@ final class HomeV29 extends FrameLayout {
         if (cfg == null || p < 0 || p > 0 && (!hasWidgetPages() || p > com.omarchytv.home.link.HomePages.total(cfg.pagesRoot))) return;
         boolean changed = widgetPage != p;
         widgetPage = p;
+        savedWidgetPage = p;
         if (activeWs == 1) setWorkspace(1);
         if (p > 0) {
             wgrid.showPage(p);
@@ -3100,6 +3281,12 @@ final class HomeV29 extends FrameLayout {
         }
     }
 
+    /** Focused tile scale-up (clearer remote focus; calmer in light mode). */
+    static float focusScale(boolean focused, boolean lightMode) {
+        if (!focused) return 1f;
+        return lightMode ? 1.03f : 1.07f;
+    }
+
     private void styleTile(FrameLayout f, boolean focused, boolean animate) {
         Drawable d = f.getForeground();
         if (d instanceof FocusRing) ((FocusRing) d).set(focused);
@@ -3108,9 +3295,10 @@ final class HomeV29 extends FrameLayout {
             ((TextView) label).setTypeface(focused ? tfBold : tf);
             ((TextView) label).setTextColor(focused ? t.fgBright : t.fg);
         }
-        float sc = focused ? 1.05f : 1f;
-        f.setZ(focused ? 2f : 0f);
-        if (animate) f.animate().scaleX(sc).scaleY(sc).setDuration(110).start();
+        boolean light = LightMode.active(act);
+        float sc = focusScale(focused, light);
+        f.setZ(focused ? 6f : 0f);
+        if (animate && !light) f.animate().scaleX(sc).scaleY(sc).setDuration(120).start();
         else {
             f.setScaleX(sc);
             f.setScaleY(sc);
@@ -3144,12 +3332,16 @@ final class HomeV29 extends FrameLayout {
                 c.drawRect(b.left + w / 2, b.top + w / 2, b.right - w / 2, b.bottom - w / 2, p);
                 return;
             }
-            float o = px(2), a = px(4);
+            int acc = accent();
+            float glow = px(6), o = px(2), a = px(4);
+            p.setStrokeWidth(glow);
+            p.setColor(Theme.withAlpha(acc, 0.36f));
+            c.drawRect(b.left + glow / 2, b.top + glow / 2, b.right - glow / 2, b.bottom - glow / 2, p);
             p.setStrokeWidth(o);
-            p.setColor(0xE6000000);
+            p.setColor(t.light ? Theme.withAlpha(t.fg, 0.45f) : 0xE6000000);
             c.drawRect(b.left + o / 2, b.top + o / 2, b.right - o / 2, b.bottom - o / 2, p);
             p.setStrokeWidth(a);
-            p.setColor(accent());
+            p.setColor(t.readableText(acc));
             c.drawRect(b.left + o + a / 2, b.top + o + a / 2, b.right - o - a / 2, b.bottom - o - a / 2, p);
         }
 

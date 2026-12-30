@@ -23,6 +23,9 @@ import android.view.View;
 public class WallpaperView extends View {
 
     private Bitmap cache;
+    private Bitmap blurredCache;
+    private java.util.List<android.graphics.Rect> panelRects;
+    private final android.graphics.Rect blurSrc = new android.graphics.Rect();
     private final Paint blit = new Paint(Paint.FILTER_BITMAP_FLAG);
 
     public WallpaperView(Context context, AttributeSet attrs) {
@@ -34,8 +37,10 @@ public class WallpaperView extends View {
     protected void onSizeChanged(int w, int h, int oldw, int oldh) {
         super.onSizeChanged(w, h, oldw, oldh);
         if (cache != null) cache.recycle();
+        if (blurredCache != null) blurredCache.recycle();
         cache = null;
-        if (w > 0 && h > 0) cache = make(w, h);
+        blurredCache = null;
+        if (w > 0 && h > 0) { cache = make(w, h); rebuildBlurIfNeeded(); }
     }
 
     /** Wallpaper file + mtime the cache was built from, so a re-pushed image at the same path is picked up. */
@@ -47,7 +52,7 @@ public class WallpaperView extends View {
     private long scrimKey() {
         LauncherConfig cfg = LauncherConfig.get(getContext());
         return ((long) cfg.transparency << 40) ^ ((long) cfg.wallpaperDim.hashCode() << 20) ^ (cfg.accent & 0xFFFFFFFFL)
-                ^ ((long) Theme.cur().name.hashCode() << 8) ^ ((long) cfg.wallpaperBg << 52) ^ (cfg.syncPcWallpaper ? (1L << 58) : 0L);
+                ^ ((long) Theme.cur().name.hashCode() << 8) ^ ((long) cfg.wallpaperBg << 52) ^ (cfg.syncPcWallpaper ? (1L << 58) : 0L) ^ (cfg.blurPanels ? (1L << 59) : 0L) ^ (cfg.lightMode ? (1L << 60) : 0L);
     }
 
     /** Rebuilds when the wallpaper image changed on disk (e.g. pushed again by adb or Omarchy Link). */
@@ -59,6 +64,7 @@ public class WallpaperView extends View {
             Bitmap old = cache;
             cache = make(getWidth(), getHeight());
             if (old != null) old.recycle();
+            rebuildBlurIfNeeded();
             invalidate();
         }
     }
@@ -84,6 +90,22 @@ public class WallpaperView extends View {
         int sample = 1;
         while (regionW / (sample * 2) >= w && regionH / (sample * 2) >= h) sample *= 2;
         return sample;
+    }
+
+    void setPanelRects(java.util.List<android.graphics.Rect> rects) {
+        this.panelRects = rects;
+        if (blurredCache != null) invalidate();
+    }
+
+    private void rebuildBlurIfNeeded() {
+        if (blurredCache != null) {
+            blurredCache.recycle();
+            blurredCache = null;
+        }
+        LauncherConfig cfg = LauncherConfig.get(getContext());
+        if (cache != null && WallpaperBlur.shouldBlur(cfg.blurPanels, cfg.lightMode)) {
+            blurredCache = WallpaperBlur.blurOnce(cache);
+        }
     }
 
     private Bitmap make(int w, int h) {
@@ -192,8 +214,45 @@ public class WallpaperView extends View {
         return best;
     }
 
+    private android.animation.ValueAnimator ambientAnim;
+
+    /**
+     * Subtle Ken Burns ambient motion for themes without a bundled MP4 loop.
+     * Opt-in via themeLoops, auto-off in light mode / low-RAM; resets cleanly on stop.
+     */
+    void setAmbientMotion(boolean on) {
+        if (!on) {
+            if (ambientAnim != null) {
+                ambientAnim.cancel();
+                ambientAnim = null;
+            }
+            setScaleX(1f);
+            setScaleY(1f);
+            setTranslationX(0f);
+            setTranslationY(0f);
+            return;
+        }
+        if (ambientAnim != null && ambientAnim.isRunning()) return;
+        android.animation.ValueAnimator anim = android.animation.ValueAnimator.ofFloat(0f, 1f);
+        anim.setDuration(24_000L);
+        anim.setRepeatCount(android.animation.ValueAnimator.INFINITE);
+        anim.setRepeatMode(android.animation.ValueAnimator.REVERSE);
+        anim.setInterpolator(new android.view.animation.AccelerateDecelerateInterpolator());
+        anim.addUpdateListener(a -> {
+            float f = (float) a.getAnimatedValue();
+            float sc = 1.0f + 0.045f * f;
+            setScaleX(sc);
+            setScaleY(sc);
+            setTranslationX(getWidth() * 0.012f * (f - 0.5f));
+            setTranslationY(getHeight() * 0.008f * (0.5f - f));
+        });
+        ambientAnim = anim;
+        anim.start();
+    }
+
     @Override
     protected void onDetachedFromWindow() {
+        setAmbientMotion(false);
         super.onDetachedFromWindow();
         if (cache != null) cache.recycle();
         cache = null;
@@ -213,6 +272,22 @@ public class WallpaperView extends View {
                 canvas.restore();
             } else {
                 canvas.drawBitmap(cache, 0, 0, blit);
+            }
+        }
+        // v2.26: optional pre-blurred wallpaper behind tiled panels (blurred once on theme change, never per frame).
+        if (blurredCache != null && !blurredCache.isRecycled() && panelRects != null && !panelRects.isEmpty()
+                && getWidth() > 0 && getHeight() > 0) {
+            int bw = blurredCache.getWidth(), bh = blurredCache.getHeight();
+            int vw = getWidth(), vh = getHeight();
+            for (android.graphics.Rect dst : panelRects) {
+                if (dst == null || dst.isEmpty()) continue;
+                blurSrc.set(
+                        Math.max(0, dst.left * bw / vw),
+                        Math.max(0, dst.top * bh / vh),
+                        Math.min(bw, Math.max(1, dst.right * bw / vw)),
+                        Math.min(bh, Math.max(1, dst.bottom * bh / vh))
+                );
+                canvas.drawBitmap(blurredCache, blurSrc, dst, blit);
             }
         }
         // Omarchy look: the theme wallpaper untouched. Optional uniform dimming (Layout → Wallpaper dimming).
@@ -279,6 +354,103 @@ public class WallpaperView extends View {
         } catch (Exception e) {
             return false;
         }
+    }
+
+    /** Omarchy 4.6-style loop for the current still: assets/wallpaper-loops/<theme>/<still name>.mp4, or null. */
+    static String loopAssetFor(Context c, String which, int idx, boolean light) {
+        String img = assetFor(c, which, idx);
+        if (img == null || !img.startsWith("wallpapers/") || !img.endsWith(".webp")) return null;
+        for (String mp4 : ThemeLoop.loopCandidates(img, light)) {
+            if (assetExists(c, mp4)) return mp4;
+        }
+        return null;
+    }
+
+    static final String LIFTOFF_COMMIT = "a7f0308770fadf596b48825e1c4b7b0e7f8f14c4";
+    static final String LIFTOFF_URL = "https://raw.githubusercontent.com/omacom/omarchy-themes-intros/"
+            + LIFTOFF_COMMIT + "/tokyo-night/0-liftoff.mp4";
+    static final String LIFTOFF_SHA256 = "717633d219fc87e822ff79eec764ff82ecd8acf6dbb969a398a616c384f5de83";
+
+    /** On-demand commit-pinned upstream URL for intros not redistributed in the APK (SpaceX footage, licence unclear). */
+    static String remoteIntroUrlFor(String stillAsset) {
+        if ("wallpapers/tokyo-night/01-liftoff-sunset.webp".equals(stillAsset)) {
+            return LIFTOFF_URL;
+        }
+        return null;
+    }
+
+    /** Hardcoded SHA-256 for an on-demand remote intro, verified before caching or playing. */
+    static String remoteIntroSha256For(String stillAsset) {
+        if ("wallpapers/tokyo-night/01-liftoff-sunset.webp".equals(stillAsset)) {
+            return LIFTOFF_SHA256;
+        }
+        return null;
+    }
+
+    /** Whether upstream provides a -light copy for weak TVs (currently none for tokyo-night/0-liftoff.mp4). */
+    static boolean remoteIntroHasLightCopy(String stillAsset) {
+        return false;
+    }
+
+    /** Policy: never fetch when offline; on weak TVs fetch only if a light copy exists, otherwise keep the still. */
+    static boolean shouldFetchRemoteIntro(boolean weakTv, boolean offline, boolean hasLightCopy) {
+        if (offline) return false;
+        return !weakTv || hasLightCopy;
+    }
+
+    /** Local cache path for an on-demand remote wallpaper intro. */
+    static java.io.File remoteIntroCacheFile(Context c, String stillAsset) {
+        String safe = stillAsset.replace("wallpapers/", "").replace('/', '-').replace(".webp", ".mp4");
+        return new java.io.File(new java.io.File(c.getCacheDir(), "remote-intros"), safe);
+    }
+
+    static boolean verifySha256(java.io.File file, String expectedHex) {
+        if (file == null || !file.isFile() || expectedHex == null || expectedHex.length() != 64) return false;
+        try (java.io.InputStream in = new java.io.FileInputStream(file)) {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[16384];
+            int n;
+            while ((n = in.read(buf)) != -1) md.update(buf, 0, n);
+            return hexOf(md.digest()).equalsIgnoreCase(expectedHex);
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    static boolean copyAndVerifySha256(java.io.InputStream in, java.io.File dest, String expectedHex, long maxBytes) {
+        if (in == null || dest == null || expectedHex == null || expectedHex.length() != 64) return false;
+        java.io.File parent = dest.getParentFile();
+        if (parent != null) parent.mkdirs();
+        java.io.File part = new java.io.File(dest.getPath() + ".tmp");
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-256");
+            long total = 0;
+            try (java.io.FileOutputStream out = new java.io.FileOutputStream(part)) {
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) != -1) {
+                    total += n;
+                    if (total > maxBytes) { part.delete(); return false; }
+                    md.update(buf, 0, n);
+                    out.write(buf, 0, n);
+                }
+            }
+            if (total > 0 && hexOf(md.digest()).equalsIgnoreCase(expectedHex)) {
+                if (dest.exists()) dest.delete();
+                if (part.renameTo(dest)) return true;
+            }
+            part.delete();
+            return false;
+        } catch (Throwable t) {
+            part.delete();
+            return false;
+        }
+    }
+
+    private static String hexOf(byte[] bytes) {
+        StringBuilder sb = new StringBuilder(bytes.length * 2);
+        for (byte b : bytes) sb.append(String.format(java.util.Locale.ROOT, "%02x", b & 0xff));
+        return sb.toString();
     }
 
     static String introAssetFor(Context c, String which, int idx) {

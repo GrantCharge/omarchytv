@@ -147,6 +147,11 @@ public final class LinkServer {
 
         /** 200 done, 409 capability missing right now. Only called with a key from {@link #KEYS}. */
         int key(String key);
+        default void termUpdate(String title, String text) {}
+        default void termStop() {}
+        default JSONObject typeText(String text, boolean submit, boolean append) {
+            try { return new JSONObject().put("ok", false).put("reason", "unsupported"); } catch (Exception e) { return new JSONObject(); }
+        }
 
         /** One read-modify-write of omarchytv.json (LauncherConfig.update). */
         void editConfig(ConfigEdit edit) throws Exception;
@@ -1227,7 +1232,8 @@ public final class LinkServer {
         a.pcId = pc.id;
         a.token = pc.token;
         a.nonce = f.get("nonce");
-        if (store.seen(pc.id, req.peer)) host.onPcsChanged(null);
+        boolean moved = store.seen(pc.id, req.peer);
+        if (moved) host.onPcsChanged(null);
         return a;
     }
 
@@ -1327,6 +1333,22 @@ public final class LinkServer {
             String pkg = body.optString("package", "");
             return pkg.matches("[A-Za-z0-9_.]{1,200}") && host.launch(pkg) ? new Response(200, ok())
                     : new Response(404, err("no_such_app", "not installed or not a TV app"));
+        }
+        if ("PUT".equals(m) && "/v1/term".equals(p)) {
+            host.termUpdate(body.optString("title", "PC TERMINAL"), body.optString("text", ""));
+            return new Response(200, ok());
+        }
+        if ("DELETE".equals(m) && "/v1/term".equals(p)) {
+            host.termStop();
+            return new Response(200, ok());
+        }
+        if ("POST".equals(m) && "/v1/remote/text".equals(p)) {
+            String text = body.optString("text", "");
+            if (text.isEmpty() || text.length() > 512) return new Response(400, err("bad_text", "text must be 1..512 chars"));
+            JSONObject res = host.typeText(text, body.optBoolean("submit", false), body.optBoolean("append", false));
+            return res != null && res.optBoolean("ok", false)
+                    ? new Response(200, res)
+                    : new Response(409, err(res != null ? res.optString("reason", "no_focused_field") : "no_focused_field", "no focused text field on the TV"));
         }
         if ("POST".equals(m) && "/v1/remote/key".equals(p)) {
             String key = body.optString("key", "");
@@ -3605,6 +3627,26 @@ public final class LinkServer {
     /** v2.14 what the Living screensaver wants from the PC ({notes, github, x}). */
     public void livingPrefs(JSONObject prefs) {
         broadcast("living_prefs", prefs);
+    }
+
+    private volatile long lastDiagSentAt;
+
+    /** Send a redacted diagnostics bundle to connected PCs (rate-limited to 1 per 5 s). */
+    public String sendDiagnostics(JSONObject payload) {
+        if (payload == null) return "bad_request";
+        long now = System.currentTimeMillis();
+        if (now - lastDiagSentAt < 5000L) return "busy";
+        boolean any = false;
+        for (WsClient c : clients) {
+            try {
+                c.send("tv_diagnostics", payload);
+                any = true;
+            } catch (IOException ignored) {
+            }
+        }
+        if (!any) return "not_connected";
+        lastDiagSentAt = now;
+        return null;
     }
 
     public void themeSet(String name) throws JSONException {

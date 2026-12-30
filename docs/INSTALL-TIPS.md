@@ -42,6 +42,25 @@ adb shell settings put secure accessibility_enabled 1
 This replaces the list of enabled services, so add any other accessibility app you use to it. Fire TV clears the
 setting on every reboot: see #58.
 
+## Fire TV
+
+- **Home from inside Fire TV Settings.** Fire TV's settings are a page of Amazon's home screen, so Home there gives
+  the Home-button service nothing to see and you stay on Amazon's home. To have OmarchyTV come back from there too,
+  allow it to read the system log's ActivityManager lines (once, it survives reboots and updates; uninstalling resets it):
+
+  ```sh
+  adb shell pm grant com.omarchytv.home android.permission.READ_LOGS
+  ```
+
+  Then turn the Home-button service off and on once (or reboot). To undo it: `pm revoke` with the same arguments.
+
+- **Fire OS 7.7.1.9 (PS7719/5896), AFTTIFF43 "brandenburg", Android 9.** `pm disable-user com.amazon.tv.launcher`
+  returned `SecurityException: Cannot disable a protected package`. HomeOverride is the route that worked. The
+  first `settings put secure enabled_accessibility_services com.omarchytv.home/.HomeOverride` did not bind. What
+  bound was: set that value to `null`, `am force-stop com.omarchytv.home`, set the component again, then
+  `accessibility_enabled 1`. `READ_LOGS` was already granted; it was not tried without that grant. Reboot was
+  not tested. When it bound, `dumpsys accessibility` showed the label "OmarchyTV home button".
+
 ## Link after a reboot on 1-2 GB TVs (#143)
 
 On TVs with more than 2.5 GB of RAM, Link starts at boot. On 1-2 GB TVs it starts when OmarchyTV opens, which is

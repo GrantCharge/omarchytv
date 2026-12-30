@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.SurfaceView;
@@ -101,7 +102,7 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
         if (player != null && player.isPlaying()) overlay.setVisibility(View.GONE);
     };
     private final Runnable showPauseSaver = () -> {
-        if (player != null && !player.isPlaying() && pauseSaver != null) {
+        if (player != null && !player.isPlaying() && pauseSaver != null && !editingSubtitles()) {
             double posS = player.getCurrentPosition() / 1000.0;
             double durS = player.getDuration() > 0 ? player.getDuration() / 1000.0 : -1;
             String label = "‖ PAUSED · " + (mediaTitle != null ? mediaTitle : "") + " · " + CastUi.clock(posS)
@@ -157,7 +158,7 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
             }, () -> {
                 lastMode = CineFxView.NORMAL;
                 updateMode();
-                android.widget.Toast.makeText(this, R.string.cine_ascii_blocked, android.widget.Toast.LENGTH_LONG).show();
+                SafeToast.show(this, R.string.cine_ascii_blocked, android.widget.Toast.LENGTH_LONG);
             });
             root.addView(fx, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         }
@@ -169,7 +170,7 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
         int p = CastUi.dp(this, 14);
         overlay.setPadding(p + CastUi.dp(this, 4), p, p + CastUi.dp(this, 4), p);
         TextView name = nameView = CastUi.label(this, title == null || title.isEmpty() ? getString(audio ? R.string.cast_audio : R.string.cast_video) : title, 20, t.fgBright);
-        if (omastorm()) android.widget.Toast.makeText(this, R.string.omastorm_keys, android.widget.Toast.LENGTH_LONG).show();
+        if (omastorm()) SafeToast.show(this, R.string.omastorm_keys, android.widget.Toast.LENGTH_LONG);
         name.setSingleLine(true);
         name.setEllipsize(android.text.TextUtils.TruncateAt.END);
         overlay.addView(name);
@@ -200,6 +201,12 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
             overlay.addView(modeView);
             fx.setMode(lastMode);
             updateMode();
+        }
+        if (!audio && !omastorm()) {
+            subtitleHint = CastUi.label(this, "▼ " + getString(R.string.cast_sub_title), 12, t.accent);
+            subtitleHint.setVisibility(View.GONE);
+            overlay.addView(subtitleHint);
+            subtitleSource(getIntent().getStringExtra(CastRouter.EXTRA_SUB));
         }
         if (live) progressTrack.setVisibility(View.GONE);
         FrameLayout.LayoutParams op = new FrameLayout.LayoutParams(CastUi.dp(this, 560), ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
@@ -310,7 +317,42 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
         showOverlay(true);
     }
 
-    private TextView subs;
+    private TextView subtitleHint;
+    private CastSubtitles subtitles;
+
+    private boolean editingSubtitles() {
+        return subtitles != null && subtitles.editing();
+    }
+
+    private void subtitleSource(String url) {
+        if (subtitleHint == null) return;
+        if (subtitles != null) {
+            subtitles.close(false);
+            subtitles.cue("");
+        }
+        subtitleHint.setVisibility(TextUtils.isEmpty(url) ? View.GONE : View.VISIBLE);
+    }
+
+    private CastSubtitles subtitles() {
+        if (subtitles == null) {
+            subtitles = new CastSubtitles(root, () -> {
+                h.removeCallbacks(showPauseSaver);
+                if (player != null && player.getPlaybackState() == Player.STATE_READY && !player.getPlayWhenReady()) {
+                    h.postDelayed(showPauseSaver, PAUSE_SAVER_MS);
+                }
+            });
+            pauseSaver.bringToFront();
+        }
+        return subtitles;
+    }
+
+    private void editSubtitles() {
+        h.removeCallbacks(showPauseSaver);
+        h.removeCallbacks(hideOverlay);
+        h.removeCallbacks(ui);
+        overlay.setVisibility(View.GONE);
+        subtitles().open();
+    }
 
     /** A MediaItem with an optional sideloaded .srt / .vtt track, selected by default. */
     static MediaItem mediaItem(Uri uri, String sub) {
@@ -324,7 +366,7 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
         return new MediaItem.Builder().setUri(uri).setSubtitleConfigurations(java.util.Collections.singletonList(sc)).build();
     }
 
-    /** Render subtitle cues as plain outlined text at the bottom (we draw on a SurfaceView, no PlayerView). */
+    /** The player draws on a SurfaceView, so the launcher owns the text layer. */
     private void showCues(androidx.media3.common.text.CueGroup cg) {
         StringBuilder sb = new StringBuilder();
         for (androidx.media3.common.text.Cue c : cg.cues) {
@@ -332,21 +374,15 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
             if (sb.length() > 0) sb.append('\n');
             sb.append(c.text);
         }
-        if (subs == null) {
-            if (sb.length() == 0) return;
-            subs = new TextView(this);
-            subs.setTextSize(26);
-            subs.setTextColor(0xFFFFFFFF);
-            subs.setShadowLayer(6, 0, 0, 0xFF000000);
-            subs.setGravity(Gravity.CENTER);
-            subs.setPadding(48, 8, 48, 8);
-            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL);
-            lp.bottomMargin = 64;
-            ((ViewGroup) root).addView(subs, lp);
+        if (sb.length() > 0) {
+            subtitles().cue(sb);
+            if (subtitleHint != null && subtitleHint.getVisibility() != View.VISIBLE) {
+                subtitleHint.setVisibility(View.VISIBLE);
+                if (overlay.getVisibility() == View.VISIBLE) placeOverlay();
+            }
+        } else if (subtitles != null) {
+            subtitles.cue("");
         }
-        subs.setText(sb);
-        subs.setVisibility(sb.length() == 0 ? View.GONE : View.VISIBLE);
     }
 
     /** Letterbox the SurfaceView to the video's aspect ratio. */
@@ -365,7 +401,20 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
         video.setLayoutParams(lp);
     }
 
+    private void placeOverlay() {
+        // Keep the playback pane on the opposite edge from bottom captions.
+        boolean above = subtitleHint != null && subtitleHint.getVisibility() == View.VISIBLE && subtitles().atBottom();
+        FrameLayout.LayoutParams lp = (FrameLayout.LayoutParams) overlay.getLayoutParams();
+        lp.gravity = Gravity.START | (above ? Gravity.TOP : Gravity.BOTTOM);
+        int inset = CastUi.dp(this, 40);
+        lp.topMargin = above ? inset : 0;
+        lp.bottomMargin = above ? 0 : inset;
+        overlay.setLayoutParams(lp);
+    }
+
     private void showOverlay(boolean autoHide) {
+        if (editingSubtitles()) return;
+        placeOverlay();
         overlay.setVisibility(View.VISIBLE);
         h.removeCallbacks(ui);
         h.post(ui);
@@ -432,7 +481,7 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
         if (status >= 0) {
             String act = YoutubeLaunch.onHttpError(url, status);
             if ("app".equals(act)) {
-                android.widget.Toast.makeText(this, getString(R.string.cast_yt_expired_app, status), android.widget.Toast.LENGTH_LONG).show();
+                SafeToast.show(this, getString(R.string.cast_yt_expired_app, status), android.widget.Toast.LENGTH_LONG);
                 if (!done && !replaced) OmarchyLink.castState(id, "error", -1, -1, "youtube_" + status + "_app");
                 done = true;
                 release();
@@ -488,7 +537,9 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
         if (showing != null) showingNow(true);   // #183 the next one in a playlist (only while in front)
         if (iptvMode()) com.omarchytv.home.iptv.IptvStore.tuned(this, mediaUrl);
         String[] subsArr = getIntent().getStringArrayExtra(EXTRA_LIST_SUBS);
-        player.setMediaItem(mediaItem(Uri.parse(mediaUrl), subsArr != null && n < subsArr.length ? subsArr[n] : null));
+        String sub = subsArr != null && n < subsArr.length ? subsArr[n] : null;
+        subtitleSource(sub);
+        player.setMediaItem(mediaItem(Uri.parse(mediaUrl), sub));
         player.prepare();
         player.play();
         showOverlay(true);
@@ -527,6 +578,9 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
             }
         }
         if (e.getAction() != KeyEvent.ACTION_DOWN) return super.dispatchKeyEvent(e);
+        if (editingSubtitles() && subtitles.key(e)) return true;
+        if (e.getRepeatCount() > 0 && (e.getKeyCode() == KeyEvent.KEYCODE_DPAD_CENTER
+                || e.getKeyCode() == KeyEvent.KEYCODE_ENTER || e.getKeyCode() == KeyEvent.KEYCODE_BACK)) return true;
         if (listUrls() != null) {
             int kc = e.getKeyCode();
             if (kc == KeyEvent.KEYCODE_CHANNEL_UP || kc == KeyEvent.KEYCODE_PAGE_UP || kc == KeyEvent.KEYCODE_MEDIA_NEXT) {
@@ -548,7 +602,15 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
                 return true;
             }
         }
-        switch (e.getKeyCode()) {
+        // Preserve Down for the playback overlay. A second press opens captions on remotes without CC.
+        int key = e.getKeyCode();
+        if (subtitleHint != null && subtitleHint.getVisibility() == View.VISIBLE
+                && (key == KeyEvent.KEYCODE_CAPTIONS
+                || (key == KeyEvent.KEYCODE_DPAD_DOWN && overlay.getVisibility() == View.VISIBLE))) {
+            if (e.getRepeatCount() == 0) editSubtitles();
+            return true;
+        }
+        switch (key) {
             case KeyEvent.KEYCODE_DPAD_CENTER:
             case KeyEvent.KEYCODE_ENTER:
             case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
@@ -577,8 +639,8 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
                     lastMode = CineFxView.next(fx.mode());
                     fx.setMode(lastMode);
                     updateMode();
-                    android.widget.Toast.makeText(this, CineFxView.VHS.equals(lastMode) ? "VHS · CRT" : CineFxView.ASCII.equals(lastMode)
-                            ? "ASCII" : getString(R.string.cine_mode_normal), android.widget.Toast.LENGTH_SHORT).show();
+                    SafeToast.show(this, CineFxView.VHS.equals(lastMode) ? "VHS · CRT" : CineFxView.ASCII.equals(lastMode)
+                            ? "ASCII" : getString(R.string.cine_mode_normal), android.widget.Toast.LENGTH_SHORT);
                 }
                 showOverlay(true);
                 return true;
@@ -594,7 +656,7 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
                 if (player != null) {
                     double posS = player.getCurrentPosition() / 1000.0;
                     OmarchyLink.handoffToPc(mediaTitle, mediaUrl, posS);
-                    android.widget.Toast.makeText(this, "Handoff to PC mpv @ " + CastUi.clock(posS), android.widget.Toast.LENGTH_SHORT).show();
+                    SafeToast.show(this, "Handoff to PC mpv @ " + CastUi.clock(posS), android.widget.Toast.LENGTH_SHORT);
                     stopByUser();
                 }
                 return true;
@@ -625,7 +687,8 @@ public final class CastPlayerActivity extends Activity implements CastRouter.Sur
 
     @Override
     public void onBackPressed() {
-        stopByUser();
+        if (editingSubtitles()) subtitles.close(false);
+        else stopByUser();
     }
 
     private void stopByUser() {

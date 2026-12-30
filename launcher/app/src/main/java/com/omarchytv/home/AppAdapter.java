@@ -147,7 +147,7 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
             String key = "page:" + pg.id;
             if (cfg.isHidden(key)) continue;
             Entry en = new Entry(pg.label(), new ComponentName(ctx.getPackageName(), AgentPageActivity.class.getName() + "#" + pg.id),
-                    key, null, ctx.getDrawable(R.drawable.ic_web));
+                    key, null, new InitialTileDrawable(pg.label()));
             en.system = true;
             en.page = pg;
             fresh.add(en);
@@ -165,7 +165,7 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
                 } catch (Exception ignored) {
                 }
             }
-            if (icon == null) icon = ctx.getDrawable(R.drawable.ic_web);
+            if (icon == null) icon = new InitialTileDrawable(w.name);
             Drawable banner = "grok-bot".equals(w.id) ? grokBotBanner(ctx) : null;
             Entry en = new Entry(w.name, new ComponentName(ctx.getPackageName(),
                     ("grok-bot".equals(w.id) ? AskActivity.class.getName() : WebAppActivity.class.getName()) + "#" + w.id), key, banner, icon);
@@ -190,8 +190,9 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
         if (art.banner == null) art.banner = ri.activityInfo.applicationInfo.loadBanner(pm);
         Drawable custom = bannerOverride(ri.activityInfo.packageName);
         if (custom != null) art.banner = custom;
-        art.icon = ri.loadIcon(pm);
         art.label = String.valueOf(ri.loadLabel(pm));
+        art.icon = ri.loadIcon(pm);
+        if (art.icon == null) art.icon = new InitialTileDrawable(art.label);
         return art;
     }
 
@@ -422,7 +423,7 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
         try {
             ctx.startActivity(i);
         } catch (Exception ex) {
-            Toast.makeText(ctx, ctx.getString(R.string.cant_open, e.label), Toast.LENGTH_SHORT).show();
+            SafeToast.show(ctx, ctx.getString(R.string.cant_open, e.label), Toast.LENGTH_SHORT);
         }
     }
 
@@ -482,7 +483,7 @@ public class AppAdapter extends RecyclerView.Adapter<AppAdapter.Holder> {
     Drawable iconAt(int position) {
         if (position < 0 || position >= items.size()) return null;
         Entry e = items.get(position);
-        return e.web != null || e.page != null ? null : e.icon;   // web apps and agent pages: their name, not a generic globe
+        return e.icon;   // web apps and agent pages now carry their custom icon or a themed initial tile
     }
 
     String labelAt(int position) {

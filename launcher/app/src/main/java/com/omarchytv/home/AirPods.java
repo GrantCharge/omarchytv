@@ -57,7 +57,7 @@ final class AirPods {
         }
         final BluetoothDevice target = dev;
         final String name = clean(target.getName());
-        Toast.makeText(a, a.getString(R.string.airpods_connecting, name), Toast.LENGTH_SHORT).show();
+        SafeToast.show(a, a.getString(R.string.airpods_connecting, name), Toast.LENGTH_SHORT);
         final boolean[] any = {false};
         final int[] pending = {2};
         for (int profile : new int[]{BluetoothProfile.A2DP, BluetoothProfile.HEADSET}) {
@@ -91,7 +91,7 @@ final class AirPods {
     private static void done(Activity a, boolean[] any, int[] pending, String name) {
         a.runOnUiThread(() -> {
             if (--pending[0] > 0) return;
-            if (any[0]) Toast.makeText(a, a.getString(R.string.airpods_ok, name), Toast.LENGTH_LONG).show();
+            if (any[0]) SafeToast.show(a, a.getString(R.string.airpods_ok, name), Toast.LENGTH_LONG);
             else toast(a, R.string.airpods_failed);
         });
     }
@@ -125,6 +125,6 @@ final class AirPods {
     }
 
     private static void toast(Activity a, int res) {
-        a.runOnUiThread(() -> Toast.makeText(a, res, Toast.LENGTH_LONG).show());
+        a.runOnUiThread(() -> SafeToast.show(a, res, Toast.LENGTH_LONG));
     }
 }

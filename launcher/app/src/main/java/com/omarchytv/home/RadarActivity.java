@@ -156,14 +156,14 @@ public final class RadarActivity extends Activity {
         } catch (Throwable ignored) {
         }
         if (rendererCrashes++ > 0) {
-            Toast.makeText(this, R.string.radar_crashed, Toast.LENGTH_LONG).show();
+            SafeToast.show(this, R.string.radar_crashed, Toast.LENGTH_LONG);
             finish();
             return;
         }
         root.post(() -> {
             if (isFinishing() || isDestroyed()) return;
             if (!attachWeb()) {
-                Toast.makeText(RadarActivity.this, R.string.radar_crashed, Toast.LENGTH_LONG).show();
+                SafeToast.show(RadarActivity.this, R.string.radar_crashed, Toast.LENGTH_LONG);
                 finish();
             }
         });

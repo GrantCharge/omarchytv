@@ -42,6 +42,12 @@ final class LauncherConfig {
     final String voiceKey;
     /** Remote key bindings (omarchytv.json "keys"), keyed by Android keycode; see {@link #keyBindings}. */
     final java.util.Map<Integer, KeyBinding[]> keys;
+    /**
+     * Fire OS partner buttons (omarchytv.json "fireButtons"), keyed by the package the button opens, or "store" for
+     * a button whose app is not installed (it opens the App Store page). Fire OS handles these buttons before any
+     * accessibility service, so HomeOverride's log watch opens the binding right after (see fireButtonTarget).
+     */
+    final java.util.Map<String, KeyBinding> fireButtons;
 
     /** What one press type of a remote key does: type is "app" (package), "intent" (URI string) or "action" (id). */
     static final class KeyBinding {
@@ -88,6 +94,18 @@ final class LauncherConfig {
                 any |= b[i] != null;
             }
             if (any) out.put(code, b);
+        }
+        return out;
+    }
+
+    /** Parses "fireButtons": {"com.amazon.bueller.music": {"app": "pkg"}, "store": {...}}; invalid bindings dropped. */
+    static java.util.Map<String, KeyBinding> fireButtonBindings(JSONObject o) {
+        java.util.Map<String, KeyBinding> out = new java.util.HashMap<>();
+        if (o == null) return out;
+        for (java.util.Iterator<String> it = o.keys(); it.hasNext(); ) {
+            String target = it.next();
+            KeyBinding kb = keyBinding(o.optJSONObject(target));
+            if (kb != null && !target.trim().isEmpty()) out.put(target.trim(), kb);
         }
         return out;
     }
@@ -339,9 +357,13 @@ final class LauncherConfig {
     final String dataSig;
     /** Unix seconds of the last PUT /v1/agents (link.agentsAt), 0 = this TV never saw the agent monitor. */
     final long agentsAt;
+    /** Opt-in (default off): a short Home toast when an agent finishes, fails or starts needing input. Top-level "agentNotice". */
+    final boolean agentNotice;
 
     /** "> tv" section with the single Live TV tile (omarchytv.json "tv": {"enabled": true}). */
     final boolean tvEnabled;
+    /** #204: TvInputInfo id the "> tv" tile opens; "" (default) = Live TV as before. omarchytv.json "tv": {"input": "..."}. */
+    final String tvInput;
 
     /** Workspace names for "workspaces": {"order"}, index + 1 = the workspace (1 home · 2 tv · 3 apps · 4 pc · 5 system). */
     static final String[] WORKSPACE_IDS = {"home", "tv", "apps", "pc", "system"};
@@ -490,6 +512,22 @@ final class LauncherConfig {
     /** v2.14 "Always-animated wallpaper" (default false): loop the theme's animated wallpaper while Home is on screen
      *  instead of playing it once and settling on the still. Video, Cinemarchy and the screensaver pause it (onPause). */
     final boolean wallpaperLoop;
+    /** Opt-in Omarchy 4.6-style moving wallpaper (default false): the current still's loop plays in its place while Home is on screen. */
+    final boolean themeLoops;
+    /** Light mode for 1 GB TVs, on by default and automatic: "lightMode" (absent = true; only an explicit false turns it off). */
+    final boolean lightMode;
+    /** v2.26 opt-in fast Omarchy-style boot animation (<2 s, skipped in light mode / weak TVs). */
+    final boolean fastBootAnim;
+    /** v2.26 opt-in blurred wallpaper behind tiled panels (blurred once on theme change; off in light mode). */
+    final boolean blurPanels;
+    /** v2.26 opt-in: the TV remote can control the PC (toggle Up Up Down; keys go to the PC allowlist). */
+    final boolean pcRemote;
+    /** Opt-in OLED panel protection (default false): periodic pixel shift + earlier screensaver. */
+    final boolean oledPanel;
+    /** Opt-in "On air" banner when paired PC mic/webcam is active (default false). */
+    final boolean onAir;
+    /** Opt-in red Hue light while "On air" is active (default false). */
+    final boolean onAirHue;
     /** v2.14 boot screen (BootScreenView): "boot" (default, once per TV boot), "wake" (also when the screen turns on), "off". */
     final String bootScreen;
     /** v2.14 boot screen scanlines and text glow (default true). */
@@ -560,6 +598,20 @@ final class LauncherConfig {
     final String ambilightTvIp;
     /** v2.13: Screensaver mode ("logo" default or "aquarium"). */
     final String screensaverMode;
+    /** #208: optional LAN/tailnet URL screensaver target ("screensaver": {"mode": "url", "url": "http://..."}). */
+    final String screensaverUrl;
+    /** #210: widget page to open on launcher start (0 = classic Home, 1..N = widget page). */
+    final int homeStartPage;
+    /** v2.27: Omarchy-style Photo & Video Slideshow settings ("slideshow": {...}), off by default. */
+    final boolean slideshowEnabled;
+    final int slideshowIntervalSec;
+    final boolean slideshowReducedMotion;
+    final boolean slideshowVideoMuted;
+    final int slideshowVideoMaxSec;
+    final boolean slideshowVideoOnWeak;
+    final String slideshowFolder;
+    final String slideshowLanUrl;
+    final String slideshowSharedAlbumUrl;
     /** v2.10: which of the current theme's official backgrounds (assets/wallpapers/<theme>/), like Omarchy next-background. */
     final int wallpaperBg;
     /** v2.15 (#71): "randomScope": "intros" (the animated intros, default) or "all" (every bundled theme). */
@@ -645,6 +697,9 @@ final class LauncherConfig {
     final int transparency;
     /** Layout → Wallpaper dimming: "off" (default: wallpaper untouched, like the Omarchy desktop), "light", "medium". */
     final String wallpaperDim;
+    /** Opt-in night dim (default off): dim Home between nightDimFrom and nightDimTo. "nightDim": {"enabled", "from", "to"}. */
+    final boolean nightDim;
+    final String nightDimFrom, nightDimTo;
     /** Screensaver: minutes of no remote input on the home screen before it shows (1/2/5/10/15). Legacy. */
     final int screensaverIdleMin;
     /** v2.10: seconds of no remote input on the home before the screensaver (60/150/300/600; 0 = never). Default 150 (Omarchy). */
@@ -675,6 +730,7 @@ final class LauncherConfig {
     /** Widget ids in bar order, e.g. "omarchy.clock". Parsed and kept for the plugin contract; see PLUGINS.md. */
     final List<String> widgets;
     final long sourceModified;
+    final boolean needsResumeMigrations;
 
     private static LauncherConfig cached;
 
@@ -751,6 +807,7 @@ final class LauncherConfig {
         widgetPageCurrent = j != null ? j.optInt("widgetPageCurrent", 0) : 0;
         widgetPageShowAt = j != null ? j.optLong("widgetPageShowAt", 0) : 0;
         widgetPageRotateSec = j != null ? Math.max(0, Math.min(3600, j.optInt("widgetPageRotateSec", 0))) : 0;
+        homeStartPage = j != null ? Math.max(0, Math.min(com.omarchytv.home.link.HomeWidgets.MAX_PAGE, j.optInt("homeStartPage", 0))) : 0;
         widgetNavPosition = j != null && "top".equals(j.optString("widgetNavPosition")) ? "top" : "bottom";
         JSONObject wg = j != null ? j.optJSONObject("pcWidgets") : null;
         pcPanesOn = wg == null || wg.optBoolean("panes", true);
@@ -780,7 +837,7 @@ final class LauncherConfig {
         if (j != null) {
             for (java.util.Iterator<String> it = j.keys(); it.hasNext(); ) {
                 String k = it.next();
-                if (k.equals("ai") || k.equals("aiAt") || k.equals("aiSources") || k.equals("keys")) continue;
+                if (k.equals("ai") || k.equals("aiAt") || k.equals("aiSources") || k.equals("keys") || k.equals("fireButtons") || k.equals("widgets") || k.equals("widgetPages") || k.equals("widgetPageCurrent") || k.equals("widgetPageShowAt")) continue;
                 Object v = j.opt(k);
                 if (k.equals("link") && v instanceof JSONObject) {
                     // only link.enabled matters for the screen; pcs/panes/providers change without a rebuild
@@ -792,6 +849,7 @@ final class LauncherConfig {
         restSig = sig.toString();
         JSONObject lk2 = j != null ? j.optJSONObject("link") : null;
         agentsAt = lk2 != null ? lk2.optLong("agentsAt", 0) : 0;
+        agentNotice = j != null && j.optBoolean("agentNotice", false);
         StringBuilder ds = new StringBuilder();
         if (j != null) ds.append(j.opt("ai")).append('\u0001').append(j.opt("aiAt")).append('\u0001').append(j.opt("aiSources")).append('\u0001');
         if (lk2 != null) {
@@ -840,8 +898,10 @@ final class LauncherConfig {
         voiceKey = "assistant".equals(vk) || "launcher".equals(vk) ? vk : "companion";
         keys = Collections.unmodifiableMap(keyBindings(j != null ? j.optJSONObject("keys") : null,
                 n -> android.view.KeyEvent.keyCodeFromString("KEYCODE_" + n)));
+        fireButtons = Collections.unmodifiableMap(fireButtonBindings(j != null ? j.optJSONObject("fireButtons") : null));
         JSONObject tv = j != null ? j.optJSONObject("tv") : null;
         tvEnabled = tv == null || tv.optBoolean("enabled", true);
+        tvInput = tv == null ? "" : tv.optString("input", "").trim();
         JSONObject workspaces = j != null ? j.optJSONObject("workspaces") : null;
         workspaceOrder = Collections.unmodifiableList(workspaceOrder(workspaces));
         workspaceNamesInBar = workspaces != null && "names".equals(workspaces.optString("labels"));
@@ -873,6 +933,14 @@ final class LauncherConfig {
         pcBroadcast = lkWol != null && WakeOnLan.ipv4(lkWol.optString("broadcast", "")) ? lkWol.optString("broadcast") : "";
         wallpaperIntro = j == null || j.optBoolean("wallpaper_intro", j.optBoolean("wallpaperIntro", true));
         wallpaperLoop = j != null && j.optBoolean("wallpaperLoop", false);
+        themeLoops = j != null && j.optBoolean("themeLoops", false);
+        lightMode = LightMode.enabled(j);
+        fastBootAnim = j != null && j.optBoolean("fastBootAnim", false);
+        blurPanels = j != null && j.optBoolean("blurPanels", false);
+        pcRemote = j != null && j.optBoolean("pcRemote", false);
+        oledPanel = j != null && j.optBoolean("oledPanel", false);
+        onAir = j != null && j.optBoolean("onAir", false);
+        onAirHue = j != null && j.optBoolean("onAirHue", false);
         bootScreen = bootScreenMode(j != null ? j.optString("bootScreen", "boot") : "boot");
         bootFx = j == null || j.optBoolean("bootFx", true);
         bootSound = j == null || j.optBoolean("bootSound", true);
@@ -975,7 +1043,27 @@ final class LauncherConfig {
         radarRange = rr == 25 || rr == 50 || rr == 200 || rr == 300 || rr == 400 || rr == 500 ? rr : 100;
         radarTour = ss == null || ss.optBoolean("radarTour", true);
         radarHints = ss == null || ss.optBoolean("radarHints", true);
+        String rawSsUrl = ss != null ? ss.optString("url", "").trim() : "";
+        screensaverUrl = com.omarchytv.home.link.HomeWidgets.lanUrl(rawSsUrl) ? rawSsUrl : "";
+        if ("url".equals(screensaverArt) || "url".equals(ssMode)) {
+            ssMode = !screensaverUrl.isEmpty() ? "url" : "logo";
+        }
+        if ("slideshow".equals(screensaverArt) || (ss != null && "slideshow".equals(ss.optString("mode")))) {
+            ssMode = "slideshow";
+        }
         screensaverMode = ssMode;
+        JSONObject sl = j != null ? j.optJSONObject("slideshow") : null;
+        slideshowEnabled = sl != null && sl.optBoolean("enabled", false);
+        slideshowIntervalSec = sl != null ? Math.max(4, Math.min(300, sl.optInt("intervalSec", 12))) : 12;
+        slideshowReducedMotion = sl != null && sl.optBoolean("reducedMotion", false);
+        slideshowVideoMuted = sl == null || sl.optBoolean("videoMuted", true);
+        slideshowVideoMaxSec = sl != null ? Math.max(0, Math.min(600, sl.optInt("videoMaxSec", 30))) : 30;
+        slideshowVideoOnWeak = sl != null && sl.optBoolean("videoOnWeak", false);
+        slideshowFolder = sl != null ? sl.optString("folder", "").trim() : "";
+        String rawSlLan = sl != null ? sl.optString("lanUrl", "").trim() : "";
+        slideshowLanUrl = com.omarchytv.home.link.HomeWidgets.lanUrl(rawSlLan) ? rawSlLan : "";
+        String rawSlAlbum = sl != null ? sl.optString("sharedAlbumUrl", "").trim() : "";
+        slideshowSharedAlbumUrl = (rawSlAlbum.startsWith("https://photos.app.goo.gl/") || rawSlAlbum.startsWith("https://photos.google.com/share/")) && rawSlAlbum.length() <= 512 && !rawSlAlbum.matches(".*\\s.*") ? rawSlAlbum : "";
         boolean defSsClock = c != null && c.getResources().getBoolean(R.bool.screensaver_clock);
         screensaverClock = ss != null ? ss.optBoolean("clock", defSsClock) : defSsClock;
         screensaverFromPc = ss == null || ss.optBoolean("pcText", true);
@@ -993,6 +1081,10 @@ final class LauncherConfig {
         borderDp = (int) clamp(geo != null ? geo.optInt("border", 2) : 2, 1, 4);
         transparency = (int) clamp(geo != null ? geo.optInt("transparency", Surfaces.DEFAULT) : Surfaces.DEFAULT, 5, 60);
         wallpaperDim = geo != null ? geo.optString("wallpaperDim", "off") : "off";
+        JSONObject nd = j != null ? j.optJSONObject("nightDim") : null;
+        nightDim = nd != null && nd.optBoolean("enabled", false);
+        nightDimFrom = nd != null ? nd.optString("from", "22:00") : "22:00";
+        nightDimTo = nd != null ? nd.optString("to", "07:00") : "07:00";
         screensaverSize = ss != null ? ss.optString("size", "large").trim() : "large";
         String sspd = ss != null ? ss.optString("speed", "normal").trim().toLowerCase(java.util.Locale.ROOT) : "normal";
         screensaverSpeed = ("slow".equals(sspd) || "fast".equals(sspd)) ? sspd : "normal";
@@ -1055,6 +1147,18 @@ final class LauncherConfig {
         }
         widgets = Collections.unmodifiableList(w);
         sourceModified = modified;
+        needsResumeMigrations = j == null || !j.optBoolean("pulseDefault215")
+                || !j.optBoolean("eyesWp221") || !j.optBoolean("fractalWp220");
+    }
+
+    /** Even an empty update syncs the file and discards the cached config. */
+    LauncherConfig migrateOnResume(Context c) {
+        if (!needsResumeMigrations) return this;
+        return update(c, j -> {
+            pulseDefault(j);
+            eyesWallpaperDefault(j);   // Marks the 2.20 fractals migration as done.
+            fractalWallpaperDefault(j);
+        });
     }
 
     /** True if {@code pkg} is hidden (matches exact package or legacy {@code pkg/activity} entries). */

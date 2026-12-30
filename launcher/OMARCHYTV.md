@@ -428,6 +428,17 @@ otherwise OK opens Live TV (Android has no public "tune to number" intent).
   adb shell settings put secure accessibility_enabled 1
   ```
   The config is re-read on every key press; no restart needed.
+  **Fire TV app buttons** (Prime Video, Netflix, Disney+, Music...) never reach accessibility services: Fire OS
+  handles them first. With the **OmarchyTV home button** service on and `READ_LOGS` granted ([INSTALL-TIPS](../docs/INSTALL-TIPS.md#fire-tv)),
+  `"fireButtons"` reopens what such a button started, about a second after it shows. Key it by the package the
+  button opens, or `"store"` for a button whose app isn't installed (Fire OS shows its App Store page); the binding
+  is one `app` / `intent` / `action`, as above:
+  ```json
+  "fireButtons": {
+    "com.amazon.bueller.music": {"app": "com.amazon.firetv.youtube.tv"},
+    "store": {"app": "com.amazon.firetv.youtube"}
+  }
+  ```
 - **> ask**: terminal voice assistant pane; answers come from the paired Omarchy Linux PC (see PLUGINS.md).
   Optional colour key: `"assistant": {"provider":"grok","tts":false,"key":"red"}`.
 - **Omarchy Link alignment** (PROTOCOL.md §8): pairing code in memory only (new code each time the page
@@ -611,7 +622,21 @@ the YouTube TV app or a browser is installed; `url` always, because the launcher
 | `text` | `CastViewActivity` | a pane in the theme colours, JetBrains Mono 26 sp, scrollable with the D-pad, plain text only (no links/HTML) |
 | `url` | the TV browser | `ACTION_VIEW` + `CATEGORY_BROWSABLE`; without a browser, the launcher's web view (`:web` process) |
 
-Player keys: OK / play-pause toggles, left −10 s, right +30 s, up/down shows the pane, Back or Stop ends the cast.
+OK or Play/Pause toggles playback. Left skips back 10 seconds, Right skips ahead 30 seconds, Up cycles
+video effects, and Down shows the playback pane. Back or Stop ends the cast outside the subtitle editor.
+
+**Subtitle appearance.** Press CC, or press Down while the pane shows **▼ Subtitles**. If the pane is
+hidden, press Down twice. The shortcut appears for a separate subtitle file or once the player receives
+a text cue. It cannot change captions that are part of the picture.
+
+- Use Up and Down to choose text size, text color, background color, opacity, or position. Use Left and
+  Right to change the value. Set opacity above 0% to see the background.
+- Check the current line beside the panel. A sample appears between lines. Playback continues if it was
+  playing and stays paused if it was paused.
+- Press OK on a setting to save it on this TV for future casts. Back discards the preview.
+- To return to white text at the bottom with a transparent background, choose **Restore defaults**.
+  Press OK to preview the defaults, then OK again to save or Back to cancel.
+
 Leaving the player (Home, another app, screen off) stops it: a cast never plays on behind the user's back. The screen
 stays on only while playing (window flag; no wakelock). The pane shows the title, "from <PC>", a progress line in the
 accent colour and the time, or "● live".
